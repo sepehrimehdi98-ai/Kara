@@ -98,3 +98,34 @@ location allowed the scan to complete with no known runtime dependency
 vulnerabilities. Outage tests used simulated failures and the optimistic write
 test ran with concurrent requests against PostgreSQL. Hosted load and production
 security review remain open. Next phase prepares deployment artifacts.
+
+## Phase 12
+
+Prepared a Render Blueprint with manual deployment, locked runtime install,
+bounded server concurrency, and a readiness probe. Documented separate Neon
+roles, backup/restore, controlled migrations, monitoring and rollback. Restored a
+custom-format dump of the synthetic local PostgreSQL database to a separate
+database, reapplied restricted grants, and confirmed schema revision 0005 and ten
+restored reports. An actual local HTTP process using the locked runtime-only
+environment and restored database passed health, readiness, synthetic
+registration and workspace create/read. The final regression run passed all 32
+checks. Render, Neon, GitHub-hosted CI, and external assistant compatibility
+remain unverified. The first implementation pass is ready for local development.
+The release gates and incomplete feature scope are tracked in the roadmap.
+
+## Local commit index
+
+| Phase | Commit |
+| --- | --- |
+| 01 | `3b467d8` |
+| 02 | `52946ad` |
+| 03 | `dfaa787` |
+| 04 | `ec6101c` |
+| 05 | `eb918cf` |
+| 06 | `c534117` |
+| 07 | `fe0f14c` |
+| 08 | `b3c5d1b` |
+| 09 | `0bbec15` |
+| 10 | `faa71a0` |
+| 11 | `5e74ac5` |
+| 12 | Commit titled Prepare Render deployment and verify local restore |

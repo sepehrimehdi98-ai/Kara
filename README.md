@@ -18,3 +18,7 @@ using `psql -v app_role=your_runtime_role`. Set `DATABASE_URL` to the runtime
 connection. Set `TEST_DATABASE_URL` to a disposable migrated runtime database
 for integration tests. Use verified TLS with hosted PostgreSQL. Account recovery
 requires an operator-controlled HTTPS delivery webhook (`RECOVERY_WEBHOOK_URL`).
+
+Review [release gates and deployment procedures](PRODUCTION_READINESS.md)
+before using the Render Blueprint. A hosted database must be configured
+separately. Local verification uses PostgreSQL 17 and synthetic records.

@@ -44,3 +44,10 @@ database and unexpected API errors and exercised concurrent optimistic writes.
 Alembic upgrade, downgrade to base and re-upgrade succeeded on a separate local
 PostgreSQL database. The live PyPI advisory scan reported no known
 vulnerabilities for locked runtime packages.
+
+Phase 12 passed Ruff and the complete 32-test regression suite. A local
+PostgreSQL backup restored to a separate database, and a running Uvicorn process
+performed health, readiness, authenticated workspace creation and read using
+that restored database. The suite emits a Starlette test-client deprecation
+warning. Live PyPI advisory checks, simulated external services, local
+PostgreSQL checks, and hosted deployment are separate verification categories.

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: business-intelligence-platform
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install uv==0.13.9 && uv sync --locked --no-dev
+    startCommand: .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "$PORT" --no-access-log --limit-concurrency 32 --timeout-keep-alive 5
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.14
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
