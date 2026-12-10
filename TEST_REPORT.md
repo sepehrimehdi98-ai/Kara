@@ -24,3 +24,7 @@ redetection without resetting issue state.
 Phase 06 passed Ruff and eighteen pytest checks. Three mocked HTTP tests
 verified zero-price selection, rejection of paid or incomplete metadata,
 429 fallback, evidence validation and no inference when discovery fails.
+
+Phase 07 passed Ruff and twenty-five pytest checks. Seven local acquisition
+checks covered private and special-use DNS rejection, HTTPS URL validation,
+robots restrictions and public platform hints. No live website was requested.

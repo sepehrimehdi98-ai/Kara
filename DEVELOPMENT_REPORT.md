@@ -53,3 +53,12 @@ strict price parsing, bounded explicit free-model fallback, and validated
 hypothesis responses. Eighteen tests passed locally, with three mocked AI
 protocol tests. Live OpenRouter, business context, conversation storage,
 streaming and caching remain open. Next phase is website discovery.
+
+## Phase 07
+
+Added disabled-by-default website discovery and a snapshot connector protocol.
+Discovery checks exact HTTPS destinations, DNS results, pinned TLS, redirects,
+robots policy and bounded responses. Twenty-five tests passed, including
+simulated DNS and public website fixtures. Live web acquisition, authorized
+connectors, durable sync runs and staged approval remain open. Next phase
+adds executive reporting.

@@ -1,6 +1,12 @@
 # Data acquisition
 
-Planned connector workflow covers discovery, explicit authorization, staging,
-mapping, review, persistence, and history. Prefer official APIs and webhooks.
-Public discovery requires validated DNS, restricted HTTP destinations, redirect
-checks and bounded responses before it can be enabled.
+Data Studio supports bounded CSV and XLSX file import with explicit field
+mappings and per-row source metadata. Website discovery is disabled until an
+operator configures an exact HTTPS hostname allowlist. It validates all DNS
+answers, pins the selected address with TLS hostname verification, checks
+same-host redirects and robots rules, and bounds response sizes. Discovery
+returns public metadata hints and recommendations. It sends no credentials.
+
+The Connector protocol prepares authorized snapshot adapters. Connector OAuth,
+scheduled synchronization, staged approval, and live hosting-network validation
+remain open.
