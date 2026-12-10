@@ -45,3 +45,11 @@ Findings retain metric inputs and versioned evidence. Operators can update issue
 status and state changes are audited. Fifteen checks passed. Statistical outliers,
 seasonality, expense and growth signals and immutable issue state history remain
 open. Next phase is free-only AI orchestration.
+
+## Phase 06
+
+Added the synthetic AI analyst endpoint, current OpenRouter model discovery,
+strict price parsing, bounded explicit free-model fallback, and validated
+hypothesis responses. Eighteen tests passed locally, with three mocked AI
+protocol tests. Live OpenRouter, business context, conversation storage,
+streaming and caching remain open. Next phase is website discovery.

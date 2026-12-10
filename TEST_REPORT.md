@@ -20,3 +20,7 @@ references tied to record revisions.
 Phase 05 passed Ruff and fifteen pytest checks. The new PostgreSQL check verified
 deterministic signals, status updates, cross-workspace denial, and idempotent
 redetection without resetting issue state.
+
+Phase 06 passed Ruff and eighteen pytest checks. Three mocked HTTP tests
+verified zero-price selection, rejection of paid or incomplete metadata,
+429 fallback, evidence validation and no inference when discovery fails.
