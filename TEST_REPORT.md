@@ -12,3 +12,7 @@ invitation reuse, member revocation, and auth throttling.
 Phase 03 passed Ruff and twelve pytest checks, including CSV and XLSX import
 validation, deduplication, record revision/conflict handling, tenant checks,
 and transaction rollback on a failing bulk request.
+
+Phase 04 passed Ruff and fourteen pytest checks. The added PostgreSQL tests
+verified financial accuracy, currency rejection, date grouping, and evidence
+references tied to record revisions.

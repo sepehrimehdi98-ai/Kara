@@ -27,3 +27,12 @@ templates, atomic bulk create, and CSV/XLSX imports with row-level provenance.
 Verified twelve tests including nine PostgreSQL integration checks. Dataset
 schema editing, arbitrary field sorting, bulk edits and staged import approval
 remain open. Next phase is financial calculations and analytical queries.
+
+## Phase 04
+
+Added date-filtered grouped analytics with evidence references and an explicit
+single-currency financial ledger contract. Decimal summaries distinguish actual,
+budget and forecast values. Fourteen tests passed locally. Analytics currently
+queries a single dataset; saved configurations, calculated expressions,
+cross-dataset joins, FX conversion and chart-specific multi-axis contracts
+remain open. Next phase is deterministic issue detection.

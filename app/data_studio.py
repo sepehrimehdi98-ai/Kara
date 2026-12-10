@@ -3,7 +3,7 @@ import hashlib
 import io
 import json
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 from typing import Annotated, Literal
 from uuid import UUID
 from xml.etree.ElementTree import ParseError
@@ -96,7 +96,10 @@ templates = [
     DatasetInput(name="Financial transactions", fields=[
         FieldDefinition(key="date", type="date"), FieldDefinition(key="amount", type="currency"),
         FieldDefinition(key="currency", type="text"),
-        FieldDefinition(key="category", type="text"),
+        FieldDefinition(key="kind", type="category", categories=[
+            "revenue", "fixed_expense", "variable_expense", "cost_of_sales", "cash_in", "cash_out",
+        ]),
+        FieldDefinition(key="basis", type="category", categories=["actual", "budget", "forecast"]),
         FieldDefinition(key="department", type="text", required=False),
     ]),
     DatasetInput(name="Operational metrics", fields=[
@@ -119,7 +122,8 @@ def normalize_cell(field, value, imported=False):
         number = Decimal(str(value))
         if not number.is_finite() or number.adjusted() > 19 or number.as_tuple().exponent < -8:
             raise ValueError("Number outside supported precision")
-        return format(number.normalize(), "f") if number else "0"
+        with localcontext(prec=40):
+            return format(number.normalize(), "f") if number else "0"
     if field.type == "date":
         if isinstance(value, datetime) and imported:
             value = value.date().isoformat()
