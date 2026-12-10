@@ -20,3 +20,6 @@ active rows using a canonical payload fingerprint.
 
 Migration 0003 adds workspace-scoped findings with unique evidence fingerprints,
 status, timestamps, and a composite dataset foreign key.
+
+Migration 0004 adds immutable report snapshots with per-dataset, period and
+currency versioning.

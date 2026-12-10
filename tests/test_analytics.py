@@ -84,3 +84,28 @@ def test_detection_is_idempotent_and_issue_status_is_workspace_scoped(client, fi
     rerun = client.post(root + "/issues/detect", headers=headers, json=request).json()
     assert [issue["id"] for issue in rerun] == [issue["id"] for issue in items]
     assert rerun[0]["status"] == "resolved"
+
+
+def test_versioned_report_exports_are_stable(client, financial_api, register_user):
+    import io
+
+    from openpyxl import load_workbook
+
+    root, headers, dataset = financial_api
+    add_rows(client, root, headers, dataset, [("2026-02-01", "5.25", "revenue", "USD", "actual")])
+    request = {"dataset_id": dataset, "start": "2026-02-01", "end": "2026-02-28", "currency": "USD"}
+    response = client.post(root + "/reports", headers=headers, json=request)
+    assert response.status_code == 201, response.text
+    report = response.json()
+    add_rows(client, root, headers, dataset, [("2026-02-02", "20", "revenue", "USD", "actual")])
+    second = client.post(root + "/reports", headers=headers, json=request).json()
+    assert second["version"] == 2
+    path = root + "/reports/" + report["id"]
+    assert client.get(path, headers=headers).json()["snapshot"]["actual"]["revenue"] == "5.25"
+    assert client.get(path + "/export?format=pdf", headers=headers).content.startswith(b"%PDF")
+    xlsx = client.get(path + "/export?format=xlsx", headers=headers)
+    book = load_workbook(io.BytesIO(xlsx.content))
+    assert book["Financial summary"]["B4"].value == "5.25"
+    assert book["Evidence"].max_row == 2
+    _, outsider = register_user()
+    assert client.get(path, headers=outsider).status_code == 404

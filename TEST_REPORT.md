@@ -28,3 +28,6 @@ verified zero-price selection, rejection of paid or incomplete metadata,
 Phase 07 passed Ruff and twenty-five pytest checks. Seven local acquisition
 checks covered private and special-use DNS rejection, HTTPS URL validation,
 robots restrictions and public platform hints. No live website was requested.
+
+Phase 08 passed Ruff and twenty-six pytest checks. The reporting check verified
+snapshot versioning, isolation, PDF output and workbook contents.

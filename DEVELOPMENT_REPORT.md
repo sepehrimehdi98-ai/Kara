@@ -62,3 +62,11 @@ robots policy and bounded responses. Twenty-five tests passed, including
 simulated DNS and public website fixtures. Live web acquisition, authorized
 connectors, durable sync runs and staged approval remain open. Next phase
 adds executive reporting.
+
+## Phase 08
+
+Added versioned financial snapshots, history and PDF/XLSX exports. The XLSX
+evidence sheet preserves record IDs and revisions. The report stays stable as
+records change and requires no AI. Twenty-six checks passed. Scheduled runs,
+operational KPIs, chart bundles, findings, and AI commentary remain open.
+Next phase adds scoped read-only integration credentials.
