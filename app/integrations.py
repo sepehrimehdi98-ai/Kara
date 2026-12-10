@@ -3,7 +3,8 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from app.data_studio import DatasetView, dataset
@@ -83,10 +84,13 @@ def integration_events(workspace_id: UUID, key_id: UUID, conn: DB, user: Actor) 
     """, ws=workspace_id, id=key_id).mappings()]
 
 
+integration_security = HTTPBearer(auto_error=False, scheme_name="IntegrationBearer")
+
+
 def key_access(workspace_id: UUID, conn: DB, request: Request,
-               authorization: Annotated[str | None, Header()] = None) -> KeyView:
-    scheme, _, raw = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not raw.startswith("bi_") or len(raw) != 46:
+               auth: Annotated[HTTPAuthorizationCredentials | None, Security(integration_security)]) -> KeyView:
+    raw = auth.credentials if auth else ""
+    if not raw.startswith("bi_") or len(raw) != 46:
         raise HTTPException(401, "Integration token required")
     auth_rate(request, f"integration:{digest(raw)}")
     scope(conn, workspace_id)

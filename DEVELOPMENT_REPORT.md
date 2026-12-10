@@ -78,3 +78,12 @@ single dataset. External access exposes dataset definitions and report
 snapshots with audited reads. Twenty-seven tests passed. Real ChatGPT, ChatGPT
 Work and MCP compatibility, OAuth, and additional read scopes remain open.
 Next phase prepares the frontend contract.
+
+## Phase 10
+
+Generated OpenAPI and TypeScript contracts, added separate authentication
+schemes and a correlated validation error contract. Added workspace details for
+settings. The first validation test exercised an app without database settings
+and received a dependency 503. Re-running on the migrated test database verified
+the intended 422 and redaction behavior. Twenty-nine checks passed. Remaining
+feature contracts follow the open roadmap items. Next phase is hardening.

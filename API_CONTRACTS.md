@@ -18,3 +18,33 @@ Date ranges are inclusive. Financial records use positive amounts and explicit
 transaction kinds to indicate direction, including separate cash movements.
 Money and ratio values serialize as decimal strings. Evidence references a
 specific record revision. The analytical scan limit is 5,000 rows per period.
+
+## Frontend integration
+
+The generated `contracts/openapi.json` and `contracts/api.d.ts` artifacts
+describe the current backend. Regenerate them with:
+
+```sh
+uv run python -m scripts.export_openapi
+npx --yes openapi-typescript@7.10.1 contracts/openapi.json -o contracts/api.d.ts
+```
+
+| Future page | Workspace-relative API |
+| --- | --- |
+| Executive Overview | `/financial/summary`, `/issues`, `/reports` |
+| Data Studio | `/dataset-templates`, `/datasets`, records and imports |
+| Financial Intelligence | `/financial/summary` |
+| Analytics Studio | `/analytics/query` |
+| Intelligence Center | `/issues`, `/issues/detect` |
+| AI Analyst | `/ai/status`, `/ai/sample` |
+| Data Sources | Dataset imports |
+| Website Intelligence | `/sources/website-discovery` |
+| Reports | `/reports`, individual reports and exports |
+| Integrations | `/integrations/keys`, `/integrations/access` |
+| Authentication | `/api/v1/auth/*` |
+| Workspace Settings | Workspace details, invitations, members and audit |
+
+Error responses contain a message and correlation identifier. Validation errors
+include machine-readable field locations and codes. Decimal values in responses
+are strings. The table covers implemented API surfaces. The roadmap tracks
+future workflows and richer contracts.

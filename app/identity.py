@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import httpx
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.engine import Connection
 
@@ -98,11 +99,13 @@ def auth_rate(request: Request, key: str) -> None:
         raise HTTPException(429, "Too many authentication attempts", headers={"Retry-After": "60"})
 
 
-def bearer(authorization: Annotated[str | None, Header()] = None) -> str:
-    scheme, _, value = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not 1 <= len(value) <= 128:
+session_security = HTTPBearer(auto_error=False, scheme_name="SessionBearer")
+
+
+def bearer(auth: Annotated[HTTPAuthorizationCredentials | None, Security(session_security)]) -> str:
+    if auth is None or not 1 <= len(auth.credentials) <= 128:
         raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
-    return digest(value)
+    return digest(auth.credentials)
 
 
 def actor(conn: DB, session: Annotated[str, Depends(bearer)]) -> UUID:
@@ -313,3 +316,12 @@ def remove_member(workspace_id: UUID, member_id: UUID, conn: DB, user: Actor):
     if removed is None:
         raise HTTPException(404, "Removable member not found")
     audit(conn, workspace_id, user, "membership.removed")
+
+
+@router.get("/workspaces/{workspace_id}")
+def get_workspace(workspace_id: UUID, conn: DB, user: Actor) -> WorkspaceView:
+    role = membership(conn, workspace_id, user)
+    row = query(conn, """
+        SELECT id,name,currency,timezone FROM workspaces WHERE id=:id
+    """, id=workspace_id).mappings().one()
+    return WorkspaceView(role=role, **row)

@@ -3,9 +3,10 @@ import time
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
+from starlette.exceptions import HTTPException
 
 from app.acquisition import router as acquisition_router
 from app.ai import router as ai_router
@@ -13,6 +14,7 @@ from app.analytics import router as analytics_router
 from app.config import Settings
 from app.data_studio import router as data_router
 from app.database import make_engine, query
+from app.errors import ErrorResponse, error_response, http_error, validation_error
 from app.identity import router as identity_router
 from app.integrations import router as integration_router
 from app.intelligence import router as intelligence_router
@@ -25,7 +27,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     if "*" in settings.cors_origins:
         raise ValueError("CORS origins must be explicit")
-    app = FastAPI(title="business-intelligence-platform", version="0.1.0")
+    app = FastAPI(title="business-intelligence-platform", version="0.1.0", responses={
+        422: {"model": ErrorResponse, "description": "Validation failed"},
+        503: {"model": ErrorResponse, "description": "Dependency unavailable"},
+    })
+    app.add_exception_handler(HTTPException, http_error)
+    app.add_exception_handler(RequestValidationError, validation_error)
     app.state.settings = settings
     app.state.engine = make_engine(settings.database_url) if settings.database_url else None
     app.include_router(identity_router)
@@ -39,12 +46,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(OperationalError)
     async def database_unavailable(request: Request, exc: OperationalError):
-        return JSONResponse({"detail": "Database unavailable"}, status_code=503)
+        return error_response(request, 503, "Database unavailable")
 
     @app.get("/ready", tags=["Operations"])
-    def ready():
+    def ready(request: Request):
         if app.state.engine is None:
-            return JSONResponse({"status": "unavailable"}, status_code=503)
+            return error_response(request, 503, "Database unavailable")
         with app.state.engine.connect() as conn:
             query(conn, "SELECT 1 FROM workspaces LIMIT 1")
         return {"status": "ready"}
@@ -58,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async for chunk in request.stream():
             body.extend(chunk)
             if len(body) > settings.max_request_bytes:
-                response = JSONResponse({"detail": "Request too large"}, status_code=413)
+                response = error_response(request, 413, "Request too large")
                 break
         else:
             request._body = bytes(body)

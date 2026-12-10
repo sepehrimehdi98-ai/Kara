@@ -34,3 +34,7 @@ snapshot versioning, isolation, PDF output and workbook contents.
 
 Phase 09 passed Ruff and twenty-seven pytest checks. The integration test
 verified read permission, write denial, audit recording and revocation.
+
+Phase 10 passed Ruff and twenty-nine pytest checks. The OpenAPI artifact matched
+the running application and the PostgreSQL-backed error test verified the
+correlation ID and that submitted password text was absent.
