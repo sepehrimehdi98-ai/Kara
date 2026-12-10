@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from app.config import Settings
+from app.data_studio import router as data_router
 from app.database import make_engine, query
 from app.identity import router as identity_router
 
@@ -22,6 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = make_engine(settings.database_url) if settings.database_url else None
     app.include_router(identity_router)
+    app.include_router(data_router)
 
     @app.exception_handler(OperationalError)
     async def database_unavailable(request: Request, exc: OperationalError):

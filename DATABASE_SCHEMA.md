@@ -12,3 +12,8 @@ and membership before accessing scoped business records. The runtime role must
 be separate from the migration owner and have neither superuser nor BYPASSRLS.
 The workspace setting is application-controlled and does not protect against a
 compromised SQL execution path.
+
+Migration 0002 adds typed dataset definitions, JSONB records with source
+metadata, and append-only record revisions. Composite foreign keys tie every
+record and revision to its workspace. A partial unique index rejects duplicate
+active rows using a canonical payload fingerprint.

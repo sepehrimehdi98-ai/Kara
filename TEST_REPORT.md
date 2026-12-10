@@ -8,3 +8,7 @@ Phase 02 local verification passed Ruff and eight pytest checks including five
 against Docker PostgreSQL 17. Recovery delivery used a mocked HTTP call. Tests
 covered session revocation, tenant policy and pool reset, role checks,
 invitation reuse, member revocation, and auth throttling.
+
+Phase 03 passed Ruff and twelve pytest checks, including CSV and XLSX import
+validation, deduplication, record revision/conflict handling, tenant checks,
+and transaction rollback on a failing bulk request.

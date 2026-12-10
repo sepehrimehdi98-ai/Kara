@@ -18,3 +18,12 @@ adds a transaction-scoped tenant boundary. Eight checks passed locally including
 five PostgreSQL integration tests on PostgreSQL 17 with a non-owner runtime role.
 Recovery delivery was mocked. Neon and production webhook delivery remain
 unverified. Next phase is Data Studio.
+
+## Phase 03
+
+Added typed schemas, record CRUD, canonical duplicate detection, paginated
+search and exact filtering, optimistic concurrency, revision history, basic
+templates, atomic bulk create, and CSV/XLSX imports with row-level provenance.
+Verified twelve tests including nine PostgreSQL integration checks. Dataset
+schema editing, arbitrary field sorting, bulk edits and staged import approval
+remain open. Next phase is financial calculations and analytical queries.

@@ -1,5 +1,7 @@
 from alembic import op
 
+from app.migration_helpers import apply_workspace_policy
+
 revision = "0001_identity"
 down_revision = None
 
@@ -62,15 +64,6 @@ def upgrade():
             nullif(current_setting('app.workspace_id', true), '') IS NULL
             AND user_id = nullif(current_setting('app.user_id', true), '')::uuid
         )
-    """)
-
-
-def apply_workspace_policy(table, column):
-    op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
-    op.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
-    op.execute(f"""
-        CREATE POLICY workspace_boundary ON {table}
-        USING ({column} = nullif(current_setting('app.workspace_id', true), '')::uuid)
     """)
 
 
