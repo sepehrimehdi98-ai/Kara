@@ -1,6 +1,17 @@
 # Security report
 
-Phase 01 configures explicit CORS origins, request size limits, response security
-headers, and correlation IDs. Request logs omit paths, query strings, and bodies.
-Dependency scanning is configured in CI. Authentication and tenant isolation
-require Phase 02 and subsequent database integration tests.
+Locally verified API controls include explicit CORS origins, bounded request
+bodies, correlation IDs, redacted errors, Argon2id credential hashing,
+opaque expiring sessions, durable rate buckets, role checks and PostgreSQL RLS.
+PostgreSQL tests use a non-owner role with no BYPASSRLS. Composite foreign keys
+protect tenant ownership and append-only application grants protect audit records
+and report snapshots. Concurrency checks verified optimistic record updates.
+
+OpenRouter verification used synthetic data and mocked HTTP. The dependency
+audit returned no known vulnerabilities for locked runtime dependencies.
+Website discovery is disabled by default and was tested with simulated sources.
+
+Open release gates include an independent production security review, verified
+email ownership and recovery delivery, proxy-aware distributed rate-limit
+testing, production connector egress testing, and load testing with real workload
+shapes. Runtime RLS depends on authenticated scope assignment by the application.

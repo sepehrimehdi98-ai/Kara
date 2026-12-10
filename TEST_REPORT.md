@@ -38,3 +38,9 @@ verified read permission, write denial, audit recording and revocation.
 Phase 10 passed Ruff and twenty-nine pytest checks. The OpenAPI artifact matched
 the running application and the PostgreSQL-backed error test verified the
 correlation ID and that submitted password text was absent.
+
+Phase 11 passed Ruff and thirty-two pytest checks. The new tests simulated
+database and unexpected API errors and exercised concurrent optimistic writes.
+Alembic upgrade, downgrade to base and re-upgrade succeeded on a separate local
+PostgreSQL database. The live PyPI advisory scan reported no known
+vulnerabilities for locked runtime packages.

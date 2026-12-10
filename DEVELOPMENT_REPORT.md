@@ -87,3 +87,14 @@ settings. The first validation test exercised an app without database settings
 and received a dependency 503. Re-running on the migrated test database verified
 the intended 422 and redaction behavior. Twenty-nine checks passed. Remaining
 feature contracts follow the open roadmap items. Next phase is hardening.
+
+## Phase 11
+
+Added redacted unexpected-error handling, pool cleanup and hardening tests.
+Thirty-two pytest tests and Ruff passed. PostgreSQL upgrade, downgrade to
+base, and re-upgrade passed on a disposable database. A dependency audit first
+hit the sandbox's read-only cache path. Redirecting the cache to a writable
+location allowed the scan to complete with no known runtime dependency
+vulnerabilities. Outage tests used simulated failures and the optimistic write
+test ran with concurrent requests against PostgreSQL. Hosted load and production
+security review remain open. Next phase prepares deployment artifacts.
