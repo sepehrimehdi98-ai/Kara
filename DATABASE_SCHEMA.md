@@ -23,3 +23,6 @@ status, timestamps, and a composite dataset foreign key.
 
 Migration 0004 adds immutable report snapshots with per-dataset, period and
 currency versioning.
+
+Migration 0005 adds tenant-scoped hashed integration credentials and keyed read
+audit events. Foreign keys constrain dataset scope.

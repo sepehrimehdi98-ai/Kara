@@ -70,3 +70,11 @@ evidence sheet preserves record IDs and revisions. The report stays stable as
 records change and requires no AI. Twenty-six checks passed. Scheduled runs,
 operational KPIs, chart bundles, findings, and AI commentary remain open.
 Next phase adds scoped read-only integration credentials.
+
+## Phase 09
+
+Added owner-issued, expiring and revocable read-only credentials scoped to a
+single dataset. External access exposes dataset definitions and report
+snapshots with audited reads. Twenty-seven tests passed. Real ChatGPT, ChatGPT
+Work and MCP compatibility, OAuth, and additional read scopes remain open.
+Next phase prepares the frontend contract.

@@ -109,3 +109,20 @@ def test_versioned_report_exports_are_stable(client, financial_api, register_use
     assert book["Evidence"].max_row == 2
     _, outsider = register_user()
     assert client.get(path, headers=outsider).status_code == 404
+
+
+def test_scoped_read_only_integration_credentials(client, financial_api):
+    root, owner, dataset = financial_api
+    key_root = root + "/integrations"
+    response = client.post(key_root + "/keys", headers=owner, json={"dataset_id": dataset, "label": "Assistant"})
+    assert response.status_code == 201, response.text
+    key = response.json()
+    headers = {"Authorization": f"Bearer {key['token']}"}
+    assert client.get(key_root + "/access/dataset", headers=headers).json()["id"] == dataset
+    assert client.post(root + "/datasets", headers=headers, json={"name": "Unauthorized", "fields": [
+        {"key": "amount", "type": "currency"},
+    ]}).status_code == 401
+    events = client.get(key_root + f"/keys/{key['id']}/events", headers=owner).json()
+    assert [event["action"] for event in events] == ["dataset.read"]
+    assert client.delete(key_root + f"/keys/{key['id']}", headers=owner).status_code == 204
+    assert client.get(key_root + "/access/dataset", headers=headers).status_code == 401

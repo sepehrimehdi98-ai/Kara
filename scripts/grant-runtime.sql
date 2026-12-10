@@ -12,3 +12,6 @@ GRANT SELECT, INSERT ON datasets, records, record_revisions TO :"app_role";
 GRANT UPDATE ON records TO :"app_role";
 GRANT SELECT, INSERT, UPDATE ON issues TO :"app_role";
 GRANT SELECT, INSERT ON reports TO :"app_role";
+GRANT SELECT, INSERT, UPDATE ON integration_keys TO :"app_role";
+GRANT SELECT, INSERT ON integration_events TO :"app_role";
+GRANT USAGE ON SEQUENCE integration_events_id_seq TO :"app_role";

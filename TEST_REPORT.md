@@ -31,3 +31,6 @@ robots restrictions and public platform hints. No live website was requested.
 
 Phase 08 passed Ruff and twenty-six pytest checks. The reporting check verified
 snapshot versioning, isolation, PDF output and workbook contents.
+
+Phase 09 passed Ruff and twenty-seven pytest checks. The integration test
+verified read permission, write denial, audit recording and revocation.
