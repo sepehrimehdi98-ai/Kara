@@ -1,0 +1,63 @@
+import logging
+import time
+from uuid import uuid4
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.config import Settings
+
+logger = logging.getLogger("app.requests")
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()
+    if "*" in settings.cors_origins:
+        raise ValueError("CORS origins must be explicit")
+    app = FastAPI(title="business-intelligence-platform", version="0.1.0")
+    app.state.settings = settings
+
+    @app.middleware("http")
+    async def request_controls(request: Request, call_next):
+        started = time.monotonic()
+        request_id = str(uuid4())
+        request.state.request_id = request_id
+        body = bytearray()
+        async for chunk in request.stream():
+            body.extend(chunk)
+            if len(body) > settings.max_request_bytes:
+                response = JSONResponse({"detail": "Request too large"}, status_code=413)
+                break
+        else:
+            request._body = bytes(body)
+            response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cache-Control"] = "no-store"
+        if settings.environment == "production":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        logger.info(
+            "request id=%s method=%s status=%s duration_ms=%.1f",
+            request_id, request.method, response.status_code,
+            (time.monotonic() - started) * 1000,
+        )
+        return response
+
+    app.add_middleware(
+        CORSMiddleware, allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["X-Request-ID"],
+    )
+
+    @app.get("/health", tags=["Operations"])
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
+
+
+app = create_app()
