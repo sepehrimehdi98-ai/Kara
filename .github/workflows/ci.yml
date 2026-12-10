@@ -5,6 +5,21 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MIGRATION_DATABASE_URL: postgresql://postgres:local-test-only@localhost:5432/postgres
+      TEST_DATABASE_URL: postgresql://bi_app:runtime-test-only@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,6 +28,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run ruff check .
+      - run: uv run alembic upgrade head
+      - run: |
+          export PGPASSWORD=local-test-only
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE bi_app LOGIN PASSWORD 'runtime-test-only' NOSUPERUSER NOBYPASSRLS"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -v app_role=bi_app -f scripts/grant-runtime.sql
       - run: uv run pytest
       - run: uv export --locked --no-dev --no-emit-project -o /tmp/requirements.txt
       - run: uv run pip-audit --disable-pip --no-deps -r /tmp/requirements.txt

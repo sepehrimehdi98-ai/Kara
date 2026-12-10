@@ -5,8 +5,11 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from app.config import Settings
+from app.database import make_engine, query
+from app.identity import router as identity_router
 
 logger = logging.getLogger("app.requests")
 
@@ -17,6 +20,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise ValueError("CORS origins must be explicit")
     app = FastAPI(title="business-intelligence-platform", version="0.1.0")
     app.state.settings = settings
+    app.state.engine = make_engine(settings.database_url) if settings.database_url else None
+    app.include_router(identity_router)
+
+    @app.exception_handler(OperationalError)
+    async def database_unavailable(request: Request, exc: OperationalError):
+        return JSONResponse({"detail": "Database unavailable"}, status_code=503)
+
+    @app.get("/ready", tags=["Operations"])
+    def ready():
+        if app.state.engine is None:
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        with app.state.engine.connect() as conn:
+            query(conn, "SELECT 1 FROM workspaces LIMIT 1")
+        return {"status": "ready"}
 
     @app.middleware("http")
     async def request_controls(request: Request, call_next):

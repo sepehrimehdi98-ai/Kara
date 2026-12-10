@@ -10,3 +10,11 @@ uv run pytest
 
 Local API documentation is available at `/docs` and the machine-readable contract
 at `/openapi.json`. See [the roadmap](ROADMAP.md) and [test results](TEST_REPORT.md).
+
+For database features, set `MIGRATION_DATABASE_URL` using the schema owner and
+run `uv run alembic upgrade head`. Create a separate non-owner login with
+`NOSUPERUSER NOBYPASSRLS`, then apply `scripts/grant-runtime.sql` as the owner
+using `psql -v app_role=your_runtime_role`. Set `DATABASE_URL` to the runtime
+connection. Set `TEST_DATABASE_URL` to a disposable migrated runtime database
+for integration tests. Use verified TLS with hosted PostgreSQL. Account recovery
+requires an operator-controlled HTTPS delivery webhook (`RECOVERY_WEBHOOK_URL`).

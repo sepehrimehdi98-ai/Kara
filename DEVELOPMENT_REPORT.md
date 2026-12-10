@@ -8,3 +8,13 @@ Selected uv for reproducible installs and kept the empty Kara checkout as the
 independent repository. Verified lint and the API checks locally. The FastAPI
 test client emitted a dependency deprecation warning. The next phase adds
 PostgreSQL migrations, authentication and workspace authorization.
+
+## Phase 02
+
+Added PostgreSQL pooling and readiness, a migration and separate runtime grants,
+registration/login, opaque revocable sessions, recovery, rate limiting, workspace
+roles, invitations, membership removal and audit events. The database policy
+adds a transaction-scoped tenant boundary. Eight checks passed locally including
+five PostgreSQL integration tests on PostgreSQL 17 with a non-owner runtime role.
+Recovery delivery was mocked. Neon and production webhook delivery remain
+unverified. Next phase is Data Studio.

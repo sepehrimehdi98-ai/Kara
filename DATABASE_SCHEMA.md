@@ -1,4 +1,14 @@
 # Database schema
 
-PostgreSQL is the planned source of truth. The initial framework has no tables.
-Feature migrations will document constraints, indexes and tenant policies.
+Migration 0001 creates users, hashed session and recovery tokens, authentication
+rate buckets, workspaces, memberships, invitations, and append-only application
+audit events. Foreign keys constrain identity references. Memberships, audit
+events and invitations have workspace indexes.
+
+Workspace-owned tables use forced PostgreSQL RLS with a transaction-local
+workspace ID. Membership discovery also permits the authenticated actor's own
+memberships before workspace scope is assigned. API authorization checks role
+and membership before accessing scoped business records. The runtime role must
+be separate from the migration owner and have neither superuser nor BYPASSRLS.
+The workspace setting is application-controlled and does not protect against a
+compromised SQL execution path.
