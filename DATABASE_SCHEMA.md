@@ -17,3 +17,6 @@ Migration 0002 adds typed dataset definitions, JSONB records with source
 metadata, and append-only record revisions. Composite foreign keys tie every
 record and revision to its workspace. A partial unique index rejects duplicate
 active rows using a canonical payload fingerprint.
+
+Migration 0003 adds workspace-scoped findings with unique evidence fingerprints,
+status, timestamps, and a composite dataset foreign key.

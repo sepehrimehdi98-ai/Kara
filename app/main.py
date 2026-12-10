@@ -12,6 +12,7 @@ from app.config import Settings
 from app.data_studio import router as data_router
 from app.database import make_engine, query
 from app.identity import router as identity_router
+from app.intelligence import router as intelligence_router
 
 logger = logging.getLogger("app.requests")
 
@@ -26,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(identity_router)
     app.include_router(data_router)
     app.include_router(analytics_router)
+    app.include_router(intelligence_router)
 
     @app.exception_handler(OperationalError)
     async def database_unavailable(request: Request, exc: OperationalError):

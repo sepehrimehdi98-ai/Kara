@@ -16,3 +16,7 @@ and transaction rollback on a failing bulk request.
 Phase 04 passed Ruff and fourteen pytest checks. The added PostgreSQL tests
 verified financial accuracy, currency rejection, date grouping, and evidence
 references tied to record revisions.
+
+Phase 05 passed Ruff and fifteen pytest checks. The new PostgreSQL check verified
+deterministic signals, status updates, cross-workspace denial, and idempotent
+redetection without resetting issue state.

@@ -62,3 +62,25 @@ def test_analytics_grouping_time_buckets_and_source_revisions(client, financial_
     assert [(p["dimension"], Decimal(p["value"]), len(p["evidence"])) for p in response.json()["points"]] == [
         ("2026-02", 2, 2), ("2026-03", 1, 1),
     ]
+
+
+def test_detection_is_idempotent_and_issue_status_is_workspace_scoped(client, financial_api, register_user):
+    root, headers, dataset = financial_api
+    add_rows(client, root, headers, dataset, [
+        ("2026-02-01", "5", "cash_out", "USD", "actual"),
+        ("2026-02-01", "10", "revenue", "USD", "actual"),
+        ("2026-01-01", "20", "revenue", "USD", "actual"),
+    ])
+    request = {"dataset_id": dataset, "start": "2026-02-01", "end": "2026-02-28",
+               "prior_start": "2026-01-01", "prior_end": "2026-01-31", "currency": "USD"}
+    response = client.post(root + "/issues/detect", headers=headers, json=request)
+    assert response.status_code == 200, response.text
+    items = response.json()
+    assert {issue["finding"]["code"] for issue in items} == {"negative_cash_flow", "revenue_decline"}
+    route = root + "/issues/" + items[0]["id"]
+    _, outsider = register_user()
+    assert client.patch(route, headers=outsider, json={"status": "resolved"}).status_code == 404
+    assert client.patch(route, headers=headers, json={"status": "resolved"}).json()["status"] == "resolved"
+    rerun = client.post(root + "/issues/detect", headers=headers, json=request).json()
+    assert [issue["id"] for issue in rerun] == [issue["id"] for issue in items]
+    assert rerun[0]["status"] == "resolved"

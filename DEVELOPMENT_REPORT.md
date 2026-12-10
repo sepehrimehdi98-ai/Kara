@@ -36,3 +36,12 @@ budget and forecast values. Fourteen tests passed locally. Analytics currently
 queries a single dataset; saved configurations, calculated expressions,
 cross-dataset joins, FX conversion and chart-specific multi-axis contracts
 remain open. Next phase is deterministic issue detection.
+
+## Phase 05
+
+Added persisted, idempotent findings for negative cash flow, revenue decline,
+margin compression, customer concentration, and negative budget variance.
+Findings retain metric inputs and versioned evidence. Operators can update issue
+status and state changes are audited. Fifteen checks passed. Statistical outliers,
+seasonality, expense and growth signals and immutable issue state history remain
+open. Next phase is free-only AI orchestration.

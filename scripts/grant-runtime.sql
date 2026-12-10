@@ -10,3 +10,4 @@ GRANT SELECT, INSERT, UPDATE ON invitations TO :"app_role";
 GRANT USAGE ON SEQUENCE audit_events_id_seq TO :"app_role";
 GRANT SELECT, INSERT ON datasets, records, record_revisions TO :"app_role";
 GRANT UPDATE ON records TO :"app_role";
+GRANT SELECT, INSERT, UPDATE ON issues TO :"app_role";
