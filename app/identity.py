@@ -1,5 +1,7 @@
 import hashlib
+import logging
 import secrets
+import smtplib
 import time
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -14,16 +16,18 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.engine import Connection
 
 from app.database import connection, query, scope
+from app.email_delivery import Purpose, delivery_configured, send_identity_code
 
 router = APIRouter(prefix="/api/v1", tags=["Identity"])
 DB = Annotated[Connection, Depends(connection, scope="function")]
 Role = Literal["owner", "administrator", "analyst", "viewer"]
 hasher = PasswordHasher()
 missing_password_hash = hasher.hash(secrets.token_urlsafe(32))
+logger = logging.getLogger("app.identity")
 
 
 class Email(BaseModel):
-    email: str = Field(max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    email: str = Field(max_length=254, pattern=r"^[^\s@,<>\x00]+@[^\s@,<>\x00]+\.[^\s@,<>\x00]+$")
 
     @field_validator("email")
     @classmethod
@@ -36,7 +40,12 @@ class Credentials(Email):
 
 
 class Token(BaseModel):
-    token: str
+    token: str = Field(min_length=1, max_length=128)
+
+
+class Registration(BaseModel):
+    token: str | None = None
+    verification_required: bool = False
 
 
 class PasswordReset(Token):
@@ -108,10 +117,12 @@ def bearer(auth: Annotated[HTTPAuthorizationCredentials | None, Security(session
     return digest(auth.credentials)
 
 
-def actor(conn: DB, session: Annotated[str, Depends(bearer)]) -> UUID:
+def actor(request: Request, conn: DB, session: Annotated[str, Depends(bearer)]) -> UUID:
     user = query(conn, """
-        SELECT user_id FROM sessions WHERE digest=:digest AND expires_at > now()
-    """, digest=session).scalar_one_or_none()
+        SELECT sessions.user_id FROM sessions JOIN users ON users.id=sessions.user_id
+        WHERE sessions.digest=:digest AND sessions.expires_at > now()
+            AND (NOT :required OR users.email_verified_at IS NOT NULL)
+    """, digest=session, required=request.app.state.settings.require_verified_email).scalar_one_or_none()
     if user is None:
         raise HTTPException(401, "Invalid or expired session")
     query(conn, "SELECT set_config('app.user_id', :value, true)", value=str(user))
@@ -148,8 +159,8 @@ def session_for(conn, user):
     return Token(token=raw)
 
 
-@router.post("/auth/register", status_code=201)
-def register(data: Credentials, request: Request, conn: DB) -> Token:
+@router.post("/auth/register", status_code=201, response_model_exclude_none=True)
+def register(data: Credentials, request: Request, conn: DB) -> Registration:
     auth_rate(request, data.email)
     user = query(conn, """
         INSERT INTO users (email, password_hash) VALUES (:email, :password)
@@ -157,14 +168,16 @@ def register(data: Credentials, request: Request, conn: DB) -> Token:
     """, email=data.email, password=hasher.hash(data.password)).scalar_one_or_none()
     if user is None:
         raise HTTPException(409, "Account already exists")
-    return session_for(conn, user)
+    if request.app.state.settings.require_verified_email:
+        return Registration(verification_required=True)
+    return Registration(token=session_for(conn, user).token)
 
 
 @router.post("/auth/login")
 def login(data: Credentials, request: Request, conn: DB) -> Token:
     auth_rate(request, data.email)
     row = query(conn, """
-        SELECT id, password_hash FROM users WHERE email=:email FOR SHARE
+        SELECT id, password_hash, email_verified_at FROM users WHERE email=:email FOR SHARE
     """, email=data.email).one_or_none()
     try:
         hasher.verify(row.password_hash if row else missing_password_hash, data.password)
@@ -172,6 +185,8 @@ def login(data: Credentials, request: Request, conn: DB) -> Token:
         raise HTTPException(401, "Invalid credentials") from None
     if row is None:
         raise HTTPException(401, "Invalid credentials")
+    if request.app.state.settings.require_verified_email and row.email_verified_at is None:
+        raise HTTPException(403, "Email verification required")
     return session_for(conn, row.id)
 
 
@@ -180,29 +195,63 @@ def logout(conn: DB, session: Annotated[str, Depends(bearer)]):
     query(conn, "DELETE FROM sessions WHERE digest=:digest", digest=session)
 
 
+def issue_identity_code(data: Email, request: Request, purpose: Purpose):
+    auth_rate(request, data.email)
+    settings = request.app.state.settings
+    if not delivery_configured(settings):
+        raise HTTPException(503, "Identity email delivery unavailable")
+    raw = secrets.token_urlsafe(32)
+    token_digest = digest(raw)
+    table = "email_verification_tokens" if purpose == "verify_email" else "recovery_tokens"
+    with request.app.state.engine.begin() as conn:
+        user = query(conn, """
+            SELECT id FROM users WHERE email=:email
+                AND (NOT :verify OR email_verified_at IS NULL)
+            FOR UPDATE
+        """, email=data.email, verify=purpose == "verify_email").scalar_one_or_none()
+        if user is not None:
+            query(conn, f"DELETE FROM {table} WHERE user_id=:user", user=user)
+            query(conn, f"""
+                INSERT INTO {table} VALUES (:digest, :user, now() + interval '20 minutes')
+            """, digest=token_digest, user=user)
+    if user is not None:
+        try:
+            send_identity_code(settings, purpose, data.email, raw)
+        except (httpx.HTTPError, OSError, smtplib.SMTPException, ValueError):
+            logger.warning("identity email delivery failed purpose=%s", purpose)
+            with request.app.state.engine.begin() as conn:
+                query(conn, f"DELETE FROM {table} WHERE digest=:digest", digest=token_digest)
+    return {"status": "accepted"}
+
+
 @router.post("/auth/recovery", status_code=202)
 def recovery(data: Email, request: Request):
-    auth_rate(request, data.email)
-    target = request.app.state.settings.recovery_webhook_url
-    if target is None:
-        raise HTTPException(503, "Account recovery delivery unavailable")
-    raw = secrets.token_urlsafe(32)
-    with request.app.state.engine.begin() as conn:
-        user = query(conn, "SELECT id FROM users WHERE email=:email FOR UPDATE",
-                     email=data.email).scalar_one_or_none()
-        if user is not None:
-            query(conn, "DELETE FROM recovery_tokens WHERE user_id=:user", user=user)
-            query(conn, """
-                INSERT INTO recovery_tokens VALUES (:digest, :user, now() + interval '20 minutes')
-            """, digest=digest(raw), user=user)
-    if user:
-        try:
-            httpx.post(target.get_secret_value(), json={"email": data.email, "token": raw},
-                       timeout=5).raise_for_status()
-        except httpx.HTTPError:
-            with request.app.state.engine.begin() as conn:
-                query(conn, "DELETE FROM recovery_tokens WHERE digest=:digest", digest=digest(raw))
-    return {"status": "accepted"}
+    return issue_identity_code(data, request, "reset_password")
+
+
+@router.post("/auth/email-verification/request", status_code=202)
+def request_verification(data: Email, request: Request):
+    return issue_identity_code(data, request, "verify_email")
+
+
+@router.post("/auth/email-verification/confirm", status_code=204)
+def confirm_verification(data: Token, request: Request, conn: DB):
+    auth_rate(request, f"verify-email:{digest(data.token)}")
+    token = digest(data.token)
+    user = query(conn, """
+        SELECT user_id FROM email_verification_tokens WHERE digest=:digest AND expires_at > now()
+    """, digest=token).scalar_one_or_none()
+    if user is not None:
+        query(conn, "SELECT id FROM users WHERE id=:user FOR UPDATE", user=user)
+        used = query(conn, """
+            DELETE FROM email_verification_tokens
+            WHERE digest=:digest AND expires_at > now() RETURNING user_id
+        """, digest=token).scalar_one_or_none()
+        if used is not None:
+            query(conn, "UPDATE users SET email_verified_at=now() WHERE id=:user", user=user)
+            query(conn, "DELETE FROM sessions WHERE user_id=:user", user=user)
+            return
+    raise HTTPException(400, "Invalid or expired verification code")
 
 
 @router.post("/auth/reset", status_code=204)

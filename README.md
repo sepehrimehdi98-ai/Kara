@@ -16,8 +16,8 @@ run `uv run alembic upgrade head`. Create a separate non-owner login with
 `NOSUPERUSER NOBYPASSRLS`, then apply `scripts/grant-runtime.sql` as the owner
 using `psql -v app_role=your_runtime_role`. Set `DATABASE_URL` to the runtime
 connection. Set `TEST_DATABASE_URL` to a disposable migrated runtime database
-for integration tests. Use verified TLS with hosted PostgreSQL. Account recovery
-requires an operator-controlled HTTPS delivery webhook (`RECOVERY_WEBHOOK_URL`).
+for integration tests. Use verified TLS with hosted PostgreSQL. Email verification and recovery use an operator-controlled HTTPS relay or
+SMTP with verified TLS. See [Phase 02 deployment](PHASE_02_DEPLOYMENT.md).
 
 Review [release gates and deployment procedures](PRODUCTION_READINESS.md)
 before using the Render Blueprint. A hosted database must be configured

@@ -279,7 +279,7 @@
         "properties": {
           "email": {
             "maxLength": 254,
-            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "pattern": "^[^\\s@,<>\\x00]+@[^\\s@,<>\\x00]+\\.[^\\s@,<>\\x00]+$",
             "title": "Email",
             "type": "string"
           },
@@ -554,7 +554,7 @@
         "properties": {
           "email": {
             "maxLength": 254,
-            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "pattern": "^[^\\s@,<>\\x00]+@[^\\s@,<>\\x00]+\\.[^\\s@,<>\\x00]+$",
             "title": "Email",
             "type": "string"
           }
@@ -1106,7 +1106,7 @@
         "properties": {
           "email": {
             "maxLength": 254,
-            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "pattern": "^[^\\s@,<>\\x00]+@[^\\s@,<>\\x00]+\\.[^\\s@,<>\\x00]+$",
             "title": "Email",
             "type": "string"
           },
@@ -1335,6 +1335,8 @@
             "type": "string"
           },
           "token": {
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Token",
             "type": "string"
           }
@@ -1541,6 +1543,28 @@
         "title": "RecordView",
         "type": "object"
       },
+      "Registration": {
+        "properties": {
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          },
+          "verification_required": {
+            "default": false,
+            "title": "Verification Required",
+            "type": "boolean"
+          }
+        },
+        "title": "Registration",
+        "type": "object"
+      },
       "Report": {
         "properties": {
           "created_at": {
@@ -1718,6 +1742,8 @@
       "Token": {
         "properties": {
           "token": {
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Token",
             "type": "string"
           }
@@ -1817,6 +1843,99 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/email-verification/confirm": {
+      "post": {
+        "operationId": "confirm_verification_api_v1_auth_email_verification_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Token"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "summary": "Confirm Verification",
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
+    "/api/v1/auth/email-verification/request": {
+      "post": {
+        "operationId": "request_verification_api_v1_auth_email_verification_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Email"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "summary": "Request Verification",
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_api_v1_auth_login_post",
@@ -1935,7 +2054,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Token"
+                  "$ref": "#/components/schemas/Registration"
                 }
               }
             },

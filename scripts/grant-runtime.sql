@@ -2,7 +2,7 @@
 GRANT CONNECT ON DATABASE :"DBNAME" TO :"app_role";
 GRANT USAGE ON SCHEMA public TO :"app_role";
 GRANT SELECT, INSERT, UPDATE ON users TO :"app_role";
-GRANT SELECT, INSERT, DELETE ON sessions, recovery_tokens, auth_attempts TO :"app_role";
+GRANT SELECT, INSERT, DELETE ON sessions, recovery_tokens, email_verification_tokens, auth_attempts TO :"app_role";
 GRANT UPDATE ON auth_attempts TO :"app_role";
 GRANT SELECT, INSERT ON workspaces, memberships, audit_events TO :"app_role";
 GRANT DELETE ON memberships TO :"app_role";

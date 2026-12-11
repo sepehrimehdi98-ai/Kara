@@ -14,3 +14,9 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false
+      - key: REQUIRE_VERIFIED_EMAIL
+        value: "true"
+      - key: RECOVERY_WEBHOOK_URL
+        sync: false
+      - key: IDENTITY_WEBHOOK_TOKEN
+        sync: false

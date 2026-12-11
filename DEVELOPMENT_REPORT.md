@@ -129,3 +129,23 @@ The release gates and incomplete feature scope are tracked in the roadmap.
 | 10 | `faa71a0` |
 | 11 | `5e74ac5` |
 | 12 | Commit titled Prepare Render deployment and verify local restore |
+
+## Phase 02 follow-up: email ownership and hosting portability
+
+The baseline passed 32 tests. Added one-time email ownership proof, a configurable
+verification requirement for hosted access, and migration 0006. Accounts from
+earlier versions can verify their existing address and must obtain a fresh
+session afterwards. Render is the primary test target and uses an HTTPS relay.
+The same runtime can use SMTP over verified TLS and any compatible PostgreSQL
+server, including a self-managed environment. Updated the OpenAPI and TypeScript
+contracts, runtime grants and deployment instructions.
+
+The first verification test hit the actual shared-IP request budget. Splitting
+the verification lifecycle and legacy-session scenarios allowed each to exercise
+its intended behavior under the same production limiter. Ruff and all 40 tests
+passed. A local Uvicorn process using production settings also passed verification
+and recovery through an HTTPS relay fixture with certificate verification.
+Migration 0006 preserved the pre-existing synthetic user and passed a downgrade
+and re-upgrade in a disposable database. SMTP protocol calls were mocked.
+Live hosted verification still needs the Render service, Neon test database,
+and email relay settings. See [Phase 02 deployment](PHASE_02_DEPLOYMENT.md).

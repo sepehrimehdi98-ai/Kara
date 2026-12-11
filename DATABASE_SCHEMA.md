@@ -26,3 +26,7 @@ currency versioning.
 
 Migration 0005 adds tenant-scoped hashed integration credentials and keyed read
 audit events. Foreign keys constrain dataset scope.
+
+Migration 0006 adds `users.email_verified_at` and a table holding the digest and
+expiration of at most one current email verification code per user. Existing
+users retain their identities and start with no verified email timestamp.

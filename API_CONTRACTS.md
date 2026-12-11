@@ -48,3 +48,9 @@ Error responses contain a message and correlation identifier. Validation errors
 include machine-readable field locations and codes. Decimal values in responses
 are strings. The table covers implemented API surfaces. The roadmap tracks
 future workflows and richer contracts.
+
+With email verification required, registration returns HTTP 201 and
+`verification_required: true`. Request a code through
+`POST /api/v1/auth/email-verification/request`, then submit it through
+`POST /api/v1/auth/email-verification/confirm`. The latter returns 204 and
+requires a fresh login. Codes expire in 20 minutes and can be used once.

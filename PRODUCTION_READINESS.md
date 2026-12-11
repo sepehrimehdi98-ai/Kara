@@ -1,7 +1,9 @@
 # Production readiness
 
 The Render Blueprint is staged for review. Automatic deployment is disabled.
-It expects an independently configured Neon PostgreSQL database. The scenario
+It expects an independently configured PostgreSQL database. Neon is the primary
+Render test target. See [Phase 02 deployment](PHASE_02_DEPLOYMENT.md) for
+portable database and email settings. The scenario
 verified here used local PostgreSQL 17 and a local Uvicorn process.
 
 ## Release procedure
@@ -20,9 +22,8 @@ verified here used local PostgreSQL 17 and a local Uvicorn process.
 4. Run `uv run alembic upgrade head` from the exact release commit with the
    migration connection. Apply `scripts/grant-runtime.sql` as the schema owner.
    Keep the migration connection outside the application service.
-5. Set the Render runtime database URL and approved CORS origins. Leave optional
-   AI, account recovery and acquisition settings unset until each is approved
-   and verified. Confirm the application starts and passes its readiness probe.
+5. Set the Render runtime database URL and approved CORS origins. Configure identity email delivery and leave optional
+   AI and acquisition settings unset until each is approved and verified. Confirm the application starts and passes its readiness probe.
 6. Monitor error rates, latency, request correlation logs, database saturation,
    and authentication throttling. Verify an authenticated synthetic smoke flow
    with the real production runtime role before accepting business data.

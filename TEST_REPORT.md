@@ -51,3 +51,10 @@ performed health, readiness, authenticated workspace creation and read using
 that restored database. The suite emits a Starlette test-client deprecation
 warning. Live PyPI advisory checks, simulated external services, local
 PostgreSQL checks, and hosted deployment are separate verification categories.
+
+Phase 02 follow-up passed the locked dependency sync, Ruff, and all 40 pytest
+checks on local PostgreSQL. Migration 0006 preserved an existing synthetic user
+and passed downgrade/re-upgrade. A real local Uvicorn HTTP flow exercised the
+authenticated HTTPS relay fixture for email ownership and password recovery,
+including session revocation. SMTP startup and TLS call ordering were checked
+with mocks. No hosted database, relay or Render service was tested.

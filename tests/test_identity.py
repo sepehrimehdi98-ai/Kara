@@ -56,7 +56,7 @@ def test_recovery_revokes_sessions_and_token(client, register_user, monkeypatch)
         delivery.update(json)
         return httpx.Response(200, request=httpx.Request("POST", url))
 
-    monkeypatch.setattr("app.identity.httpx.post", send)
+    monkeypatch.setattr("app.email_delivery.httpx.post", send)
     assert client.post("/api/v1/auth/recovery", json={"email": account["email"]}).status_code == 202
     payload = {"token": delivery["token"], "password": "Different-password-51"}
     assert client.post("/api/v1/auth/reset", json=payload).status_code == 204
@@ -88,3 +88,48 @@ def test_owner_can_revoke_workspace_membership(client, register_user):
     target = next(member for member in members if member["role"] == "viewer")
     assert client.delete(root + f"/members/{target['user_id']}", headers=owner).status_code == 204
     assert client.get("/api/v1/workspaces", headers=viewer).json() == []
+
+
+def test_verified_mode_requires_fresh_login_after_email_ownership(client, monkeypatch):
+    settings = client.app.state.settings
+    monkeypatch.setattr(settings, "require_verified_email", True)
+    delivery = {}
+
+    def send(url, *, json, timeout):
+        delivery.update(json)
+        return httpx.Response(200, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr("app.email_delivery.httpx.post", send)
+    root = "/api/v1/auth"
+    account = {"email": f"{uuid4()}@example.test", "password": "Synthetic-password-42"}
+    response = client.post(root + "/register", json=account)
+    assert response.status_code == 201
+    assert response.json() == {"verification_required": True}
+    assert client.post(root + "/login", json=account).status_code == 403
+    assert client.post(root + "/email-verification/request", json=account).status_code == 202
+    assert delivery["email"] == account["email"]
+    assert delivery["purpose"] == "verify_email"
+    first_code = delivery["token"]
+    assert client.post(root + "/email-verification/request", json=account).status_code == 202
+    assert first_code != delivery["token"]
+    confirm = root + "/email-verification/confirm"
+    assert client.post(confirm, json={"token": first_code}).status_code == 400
+    assert client.post(confirm, json={"token": delivery["token"]}).status_code == 204
+    assert client.post(confirm, json={"token": delivery["token"]}).status_code == 400
+    assert client.post(root + "/login", json=account).status_code == 200
+
+def test_verification_revokes_preexisting_session(client, register_user, monkeypatch):
+    legacy_account, headers = register_user()
+    monkeypatch.setattr(client.app.state.settings, "require_verified_email", True)
+    delivery = {}
+
+    def send(url, *, json, timeout):
+        delivery.update(json)
+        return httpx.Response(200, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr("app.email_delivery.httpx.post", send)
+    assert client.get("/api/v1/workspaces", headers=headers).status_code == 401
+    root = "/api/v1/auth/email-verification"
+    assert client.post(root + "/request", json=legacy_account).status_code == 202
+    assert client.post(root + "/confirm", json={"token": delivery["token"]}).status_code == 204
+    assert client.get("/api/v1/workspaces", headers=headers).status_code == 401

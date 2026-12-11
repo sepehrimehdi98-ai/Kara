@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
@@ -16,6 +16,7 @@ from app.analytics import router as analytics_router
 from app.config import Settings
 from app.data_studio import router as data_router
 from app.database import make_engine, query
+from app.email_delivery import delivery_configured
 from app.errors import ErrorResponse, error_response, http_error, validation_error
 from app.identity import router as identity_router
 from app.integrations import router as integration_router
@@ -62,8 +63,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def ready(request: Request):
         if app.state.engine is None:
             return error_response(request, 503, "Database unavailable")
-        with app.state.engine.connect() as conn:
-            query(conn, "SELECT 1 FROM workspaces LIMIT 1")
+        try:
+            with app.state.engine.connect() as conn:
+                query(conn, "SELECT 1 FROM workspaces LIMIT 1")
+                query(conn, "SELECT 1 FROM email_verification_tokens LIMIT 1")
+        except ProgrammingError as exc:
+            if getattr(exc.orig, "sqlstate", None) not in {"42P01", "42501"}:
+                raise
+            return error_response(request, 503, "Database schema or runtime grants unavailable")
+        if settings.require_verified_email and not delivery_configured(settings):
+            return error_response(request, 503, "Identity email delivery unavailable")
         return {"status": "ready"}
 
     @app.middleware("http")

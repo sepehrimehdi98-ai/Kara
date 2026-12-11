@@ -15,3 +15,9 @@ Open release gates include an independent production security review, verified
 email ownership and recovery delivery, proxy-aware distributed rate-limit
 testing, production connector egress testing, and load testing with real workload
 shapes. Runtime RLS depends on authenticated scope assignment by the application.
+
+The Phase 02 follow-up added email ownership verification and revocation of
+pre-verification sessions. Codes are expiring, single-use and stored as digests.
+SMTP requires certificate verification. Local HTTPS transport and the complete
+synthetic verification and recovery flow passed. Real inbox delivery and
+hosting-provider network controls still need target verification.
