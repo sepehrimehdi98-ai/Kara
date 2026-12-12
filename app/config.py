@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     max_request_bytes: int = Field(default=8 * 1024 * 1024, gt=0)
     openrouter_api_key: SecretStr | None = None
+    openrouter_rag_enabled: bool = False
     recovery_webhook_url: SecretStr | None = None
     website_discovery_hosts: list[str] = Field(default_factory=list)
 

@@ -91,20 +91,16 @@
         "title": "AnalysisInput",
         "type": "object"
       },
-      "AnalysisResult": {
+      "AnalysisRequest": {
         "properties": {
-          "chart": {
-            "enum": [
-              "line",
-              "bar",
-              "area",
-              "pie",
-              "donut",
-              "scatter",
-              "waterfall",
-              "heatmap"
-            ],
-            "title": "Chart",
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
             "type": "string"
           },
           "dataset_id": {
@@ -112,20 +108,58 @@
             "title": "Dataset Id",
             "type": "string"
           },
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/Point"
-            },
-            "title": "Points",
-            "type": "array"
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "forecast_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast End"
+          },
+          "request_ai": {
+            "default": false,
+            "title": "Request Ai",
+            "type": "boolean"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Threshold"
           }
         },
         "required": [
           "dataset_id",
-          "chart",
-          "points"
+          "domain",
+          "currency",
+          "as_of"
         ],
-        "title": "AnalysisResult",
+        "title": "AnalysisRequest",
         "type": "object"
       },
       "AnalystInput": {
@@ -273,6 +307,63 @@
           "mapping"
         ],
         "title": "Body_import_records_api_v1_workspaces__workspace_id__datasets__dataset_id__imports_post",
+        "type": "object"
+      },
+      "CorrectiveAction": {
+        "properties": {
+          "code": {
+            "enum": [
+              "verify_invoice",
+              "review_disputes",
+              "review_payment_schedule",
+              "review_cash_reserve"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "follow_up": {
+            "title": "Follow Up",
+            "type": "string"
+          },
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "policy_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Policy Ids",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "rule",
+              "ai"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "success_metric": {
+            "title": "Success Metric",
+            "type": "string"
+          },
+          "suggested_owner": {
+            "title": "Suggested Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "instruction",
+          "suggested_owner",
+          "follow_up",
+          "success_metric",
+          "source",
+          "policy_ids"
+        ],
+        "title": "CorrectiveAction",
         "type": "object"
       },
       "Credentials": {
@@ -1384,6 +1475,208 @@
         "title": "Point",
         "type": "object"
       },
+      "PolicyInput": {
+        "properties": {
+          "body": {
+            "maxLength": 8000,
+            "pattern": "\\S",
+            "title": "Body",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "title": {
+            "maxLength": 150,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "collections",
+              "invoice_dispute",
+              "payment_schedule",
+              "cash_reserve"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "domain",
+          "topic",
+          "title",
+          "body",
+          "effective_from"
+        ],
+        "title": "PolicyInput",
+        "type": "object"
+      },
+      "PolicyReference": {
+        "properties": {
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "collections",
+              "invoice_dispute",
+              "payment_schedule",
+              "cash_reserve"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "title",
+          "excerpt",
+          "effective_from",
+          "effective_until"
+        ],
+        "title": "PolicyReference",
+        "type": "object"
+      },
+      "PolicyView": {
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "collections",
+              "invoice_dispute",
+              "payment_schedule",
+              "cash_reserve"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "title",
+          "excerpt",
+          "effective_from",
+          "effective_until",
+          "dataset_id",
+          "domain",
+          "revoked_at"
+        ],
+        "title": "PolicyView",
+        "type": "object"
+      },
       "RecordInput": {
         "properties": {
           "data": {
@@ -1823,6 +2116,190 @@
           "role"
         ],
         "title": "WorkspaceView",
+        "type": "object"
+      },
+      "app__analytics__AnalysisResult": {
+        "properties": {
+          "chart": {
+            "enum": [
+              "line",
+              "bar",
+              "area",
+              "pie",
+              "donut",
+              "scatter",
+              "waterfall",
+              "heatmap"
+            ],
+            "title": "Chart",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "chart",
+          "points"
+        ],
+        "title": "AnalysisResult",
+        "type": "object"
+      },
+      "app__rag__AnalysisResult": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrectiveAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_hypothesis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "collection_delay",
+                  "payment_timing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Hypothesis"
+          },
+          "ai_status": {
+            "default": "not_requested",
+            "enum": [
+              "not_requested",
+              "disabled",
+              "unavailable",
+              "available"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "ai_status_reason": {
+            "anyOf": [
+              {
+                "const": "no_supported_signal",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Status Reason"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_status": {
+            "enum": [
+              "available",
+              "insufficient"
+            ],
+            "title": "Data Status",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "forecast_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast End"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Issue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyReference"
+            },
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "domain",
+          "dataset_id",
+          "as_of",
+          "forecast_end",
+          "currency",
+          "data_status",
+          "policies"
+        ],
+        "title": "AnalysisResult",
         "type": "object"
       }
     },
@@ -2492,7 +2969,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnalysisResult"
+                  "$ref": "#/components/schemas/app__analytics__AnalysisResult"
                 }
               }
             },
@@ -4463,6 +4940,309 @@
         "summary": "Remove Member",
         "tags": [
           "Identity"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/rag/analyze": {
+      "post": {
+        "operationId": "analyze_domain_api_v1_workspaces__workspace_id__rag_analyze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rag__AnalysisResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Analyze Domain",
+        "tags": [
+          "Domain Analyst"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/rag/policies": {
+      "get": {
+        "operationId": "list_policies_api_v1_workspaces__workspace_id__rag_policies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "enum": [
+                "receivables",
+                "liquidity"
+              ],
+              "title": "Domain",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyView"
+                  },
+                  "title": "Response List Policies Api V1 Workspaces  Workspace Id  Rag Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "List Policies",
+        "tags": [
+          "Domain Analyst"
+        ]
+      },
+      "post": {
+        "operationId": "create_policy_api_v1_workspaces__workspace_id__rag_policies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyReference"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Create Policy",
+        "tags": [
+          "Domain Analyst"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/rag/policies/{policy_id}": {
+      "delete": {
+        "operationId": "revoke_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Revoke Policy",
+        "tags": [
+          "Domain Analyst"
         ]
       }
     },

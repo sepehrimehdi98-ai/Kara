@@ -30,3 +30,9 @@ audit events. Foreign keys constrain dataset scope.
 Migration 0006 adds `users.email_verified_at` and a table holding the digest and
 expiration of at most one current email verification code per user. Existing
 users retain their identities and start with no verified email timestamp.
+
+Migration 0007 adds `rag_policies`, scoped by workspace, dataset and domain
+with a composite dataset foreign key, forced RLS, a partial active-policy
+index and a PostgreSQL full-text index. The runtime can insert and read policy
+records and update only the revocation timestamp. Verified domain findings
+reuse the existing issue and audit storage.

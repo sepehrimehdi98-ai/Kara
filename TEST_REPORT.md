@@ -58,3 +58,23 @@ and passed downgrade/re-upgrade. A real local Uvicorn HTTP flow exercised the
 authenticated HTTPS relay fixture for email ownership and password recovery,
 including session revocation. SMTP startup and TLS call ordering were checked
 with mocks. No hosted database, relay or Render service was tested.
+
+## Receivables and liquidity RAG pilot
+
+Locked dependency sync, Ruff and all **49 pytest checks** passed on Python
+3.12 and local PostgreSQL 17. Nine added cases covered exact receivables and
+liquidity calculations, threshold findings and idempotency, Persian policy
+search, effective dates, revocation, invalid and mixed-currency inputs,
+cross-workspace RLS, analyst permissions, allowlisted free routing, and
+rejection of forged citations. The provider tests used HTTP mocks and
+inspected the minimized outbound request. A below-threshold AI hypothesis
+did not create a verified issue.
+
+On a separate disposable PostgreSQL database, migration 0007 upgraded,
+downgraded to 0006, and re-upgraded. Restricted role and unscoped RLS checks
+passed. A live local Uvicorn smoke test used synthetic data to check liveness,
+readiness, authentication, template-based record creation, receivables
+analysis and persisted issue retrieval. OpenAPI matched its generated artifact,
+and TypeScript declarations were regenerated. The existing Starlette
+test-client deprecation warning remains. No hosted database, live AI,
+or Render deployment was exercised.

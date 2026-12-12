@@ -587,6 +587,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/rag/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze Domain */
+        post: operations["analyze_domain_api_v1_workspaces__workspace_id__rag_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/rag/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Policies */
+        get: operations["list_policies_api_v1_workspaces__workspace_id__rag_policies_get"];
+        put?: never;
+        /** Create Policy */
+        post: operations["create_policy_api_v1_workspaces__workspace_id__rag_policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/rag/policies/{policy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Policy */
+        delete: operations["revoke_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/reports": {
         parameters: {
             query?: never;
@@ -735,20 +787,42 @@ export interface components {
              */
             start: string;
         };
-        /** AnalysisResult */
-        AnalysisResult: {
+        /** AnalysisRequest */
+        AnalysisRequest: {
             /**
-             * Chart
-             * @enum {string}
+             * As Of
+             * Format: date
              */
-            chart: "line" | "bar" | "area" | "pie" | "donut" | "scatter" | "waterfall" | "heatmap";
+            as_of: string;
+            /** Currency */
+            currency: string;
             /**
              * Dataset Id
              * Format: uuid
              */
             dataset_id: string;
-            /** Points */
-            points: components["schemas"]["Point"][];
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /** Forecast End */
+            forecast_end?: string | null;
+            /**
+             * Request Ai
+             * @default false
+             */
+            request_ai: boolean;
+            /**
+             * Search
+             * @default
+             */
+            search: string;
+            /**
+             * Threshold
+             * @default 0
+             */
+            threshold: number | string;
         };
         /** AnalystInput */
         AnalystInput: {
@@ -806,6 +880,29 @@ export interface components {
             file: string;
             /** Mapping */
             mapping: string;
+        };
+        /** CorrectiveAction */
+        CorrectiveAction: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "verify_invoice" | "review_disputes" | "review_payment_schedule" | "review_cash_reserve";
+            /** Follow Up */
+            follow_up: string;
+            /** Instruction */
+            instruction: string;
+            /** Policy Ids */
+            policy_ids: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rule" | "ai";
+            /** Success Metric */
+            success_metric: string;
+            /** Suggested Owner */
+            suggested_owner: string;
         };
         /** Credentials */
         Credentials: {
@@ -1275,6 +1372,95 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** PolicyInput */
+        PolicyInput: {
+            /** Body */
+            body: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective Until */
+            effective_until?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "collections" | "invoice_dispute" | "payment_schedule" | "cash_reserve";
+        };
+        /** PolicyReference */
+        PolicyReference: {
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective Until */
+            effective_until: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "collections" | "invoice_dispute" | "payment_schedule" | "cash_reserve";
+        };
+        /** PolicyView */
+        PolicyView: {
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective Until */
+            effective_until: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "collections" | "invoice_dispute" | "payment_schedule" | "cash_reserve";
+        };
         /** RecordInput */
         RecordInput: {
             /** Data */
@@ -1473,6 +1659,70 @@ export interface components {
              * @default UTC
              */
             timezone: string;
+        };
+        /** AnalysisResult */
+        app__analytics__AnalysisResult: {
+            /**
+             * Chart
+             * @enum {string}
+             */
+            chart: "line" | "bar" | "area" | "pie" | "donut" | "scatter" | "waterfall" | "heatmap";
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Points */
+            points: components["schemas"]["Point"][];
+        };
+        /** AnalysisResult */
+        app__rag__AnalysisResult: {
+            action?: components["schemas"]["CorrectiveAction"] | null;
+            /** Ai Hypothesis */
+            ai_hypothesis?: ("collection_delay" | "payment_timing") | null;
+            /**
+             * Ai Status
+             * @default not_requested
+             * @enum {string}
+             */
+            ai_status: "not_requested" | "disabled" | "unavailable" | "available";
+            /** Ai Status Reason */
+            ai_status_reason?: "no_supported_signal" | null;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Data Status
+             * @enum {string}
+             */
+            data_status: "available" | "insufficient";
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /** Evidence */
+            evidence?: components["schemas"]["Evidence"][];
+            /** Forecast End */
+            forecast_end: string | null;
+            issue?: components["schemas"]["Issue"] | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: string;
+            };
+            /** Model */
+            model?: string | null;
+            /** Policies */
+            policies: components["schemas"]["PolicyReference"][];
         };
     };
     responses: never;
@@ -1994,7 +2244,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisResult"];
+                    "application/json": components["schemas"]["app__analytics__AnalysisResult"];
                 };
             };
             /** @description Validation failed */
@@ -3094,6 +3344,178 @@ export interface operations {
             path: {
                 workspace_id: string;
                 member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analyze_domain_api_v1_workspaces__workspace_id__rag_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__rag__AnalysisResult"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_policies_api_v1_workspaces__workspace_id__rag_policies_get: {
+        parameters: {
+            query: {
+                dataset_id: string;
+                domain: "receivables" | "liquidity";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyView"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_policy_api_v1_workspaces__workspace_id__rag_policies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyReference"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    revoke_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                policy_id: string;
             };
             cookie?: never;
         };

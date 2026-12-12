@@ -56,13 +56,14 @@ def verified_models(catalog):
     return sorted(candidates)
 
 
-def sample_analysis(client: httpx.Client, key: str, topic: str) -> AnalystResult:
+def free_completion(client, key, schema, instruction, context, validate):
+    """Select a currently zero-priced model and return a validated result, if available."""
     headers = {"Authorization": f"Bearer {key}"}
     try:
         catalog = client.get(origin + "/models", headers=headers).raise_for_status().json()
         models = verified_models(catalog)
     except (httpx.HTTPError, ValueError):
-        return AnalystResult(status="unavailable", evidence=synthetic_evidence)
+        return None
     for model in models[:3]:
         try:
             output = client.post(origin + "/chat/completions", headers=headers, json={
@@ -71,29 +72,39 @@ def sample_analysis(client: httpx.Client, key: str, topic: str) -> AnalystResult
                 "max_tokens": 500,
                 "stream": False,
                 "messages": [
-                    {"role": "system", "content": (
-                        "Analyze only the synthetic evidence provided. Do not invent numerical claims "
-                        "or assert causes. Cite evidence IDs in evidence_ids and mark explanations "
-                        "as hypotheses. Return only the specified JSON."
-                    )},
-                    {"role": "user", "content": f"Topic: {topic}. Evidence: {synthetic_evidence}"},
+                    {"role": "system", "content": instruction},
+                    {"role": "user", "content": context},
                 ],
                 "response_format": {
                     "type": "json_schema",
                     "json_schema": {"name": "analyst", "strict": True,
-                                    "schema": AnalystResponse.model_json_schema()},
+                                    "schema": schema.model_json_schema()},
                 },
             }).raise_for_status().json()
             if output["model"] != model:
                 continue
-            result = AnalystResponse.model_validate_json(output["choices"][0]["message"]["content"])
-            if not set(result.evidence_ids) <= synthetic_evidence.keys():
-                continue
-            return AnalystResult(status="available", model=model, analysis=result,
-                                 evidence={key: synthetic_evidence[key] for key in result.evidence_ids})
+            result = schema.model_validate_json(output["choices"][0]["message"]["content"])
+            if validate(result):
+                return model, result
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, ValidationError):
             continue
-    return AnalystResult(status="unavailable", evidence=synthetic_evidence)
+    return None
+
+
+def sample_analysis(client: httpx.Client, key: str, topic: str) -> AnalystResult:
+    output = free_completion(
+        client, key, AnalystResponse,
+        "Analyze only the synthetic evidence provided. Do not invent numerical claims "
+        "or assert causes. Cite evidence IDs in evidence_ids and mark explanations "
+        "as hypotheses. Return only the specified JSON.",
+        f"Topic: {topic}. Evidence: {synthetic_evidence}",
+        lambda result: set(result.evidence_ids) <= synthetic_evidence.keys(),
+    )
+    if output is None:
+        return AnalystResult(status="unavailable", evidence=synthetic_evidence)
+    model, result = output
+    return AnalystResult(status="available", model=model, analysis=result,
+                         evidence={key: synthetic_evidence[key] for key in result.evidence_ids})
 
 
 @router.post("/sample")

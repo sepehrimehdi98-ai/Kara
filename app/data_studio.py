@@ -106,6 +106,16 @@ templates = [
         FieldDefinition(key="date", type="date"), FieldDefinition(key="metric", type="text"),
         FieldDefinition(key="value", type="numeric"),
     ]),
+    DatasetInput(name="Receivables snapshot", fields=[
+        FieldDefinition(key="snapshot_date", type="date"), FieldDefinition(key="invoice_id", type="text"),
+        FieldDefinition(key="due_date", type="date"), FieldDefinition(key="open_amount", type="currency"),
+        FieldDefinition(key="currency", type="text"),
+    ]),
+    DatasetInput(name="Liquidity forecast", fields=[
+        FieldDefinition(key="date", type="date"), FieldDefinition(key="amount", type="currency"),
+        FieldDefinition(key="currency", type="text"),
+        FieldDefinition(key="kind", type="category", categories=["opening_balance", "cash_in", "cash_out"]),
+    ]),
 ]
 
 

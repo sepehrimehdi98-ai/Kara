@@ -34,13 +34,15 @@ def main():
                 sys.exit("The database connection must use TLS")
             query(conn, "SELECT email_verified_at FROM users LIMIT 0")
             query(conn, "SELECT digest FROM email_verification_tokens LIMIT 0")
+            if query(conn, "SELECT EXISTS(SELECT 1 FROM rag_policies)").scalar_one():
+                sys.exit("RAG policies are visible without tenant scope")
             if query(conn, "SELECT EXISTS(SELECT 1 FROM workspaces)").scalar_one():
                 sys.exit("Workspace rows are visible without tenant scope")
     except SQLAlchemyError:
-        sys.exit("Runtime connection or Phase 02 schema/grants check failed")
+        sys.exit("Runtime connection or schema/grants check failed")
     finally:
         engine.dispose()
-    print("Runtime role, Phase 02 schema access and unscoped workspace isolation verified")
+    print("Runtime role, schema access and unscoped workspace isolation verified")
 
 
 if __name__ == "__main__":

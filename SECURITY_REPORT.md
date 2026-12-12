@@ -21,3 +21,12 @@ pre-verification sessions. Codes are expiring, single-use and stored as digests.
 SMTP requires certificate verification. Local HTTPS transport and the complete
 synthetic verification and recovery flow passed. Real inbox delivery and
 hosting-provider network controls still need target verification.
+
+The RAG pilot forces RLS on policy documents, applies domain and dataset filters
+and uses a composite foreign key. Owners and administrators manage documents.
+Only an owner can request the server-disabled-by-default external path.
+No document text, record identifiers, search text or monetary amounts enter
+the OpenRouter request. The model returns controlled action and hypothesis
+codes, and unknown or unrelated citations are rejected. Workspace-wide
+membership still governs dataset reading within the workspace. Branch and
+department ACLs are outside the verified pilot.

@@ -88,28 +88,32 @@ def detect(req, result):
                       actual.evidence + result.budget.evidence)
 
 
+def persist_finding(conn, workspace_id, dataset_id, user, finding):
+    payload = finding.model_dump_json()
+    key = hashlib.sha256(f"{dataset_id}:{payload}".encode()).hexdigest()
+    row = query(conn, """
+        INSERT INTO issues(workspace_id,dataset_id,fingerprint,finding)
+        VALUES (:ws,:ds,:fingerprint,CAST(:finding AS jsonb))
+        ON CONFLICT DO NOTHING
+        RETURNING id,dataset_id,finding,status,created_at,updated_at
+    """, ws=workspace_id, ds=dataset_id, fingerprint=key, finding=payload).mappings().one_or_none()
+    if row is None:
+        row = query(conn, """
+            SELECT id,dataset_id,finding,status,created_at,updated_at FROM issues
+            WHERE workspace_id=:ws AND fingerprint=:fingerprint
+        """, ws=workspace_id, fingerprint=key).mappings().one()
+    else:
+        audit(conn, workspace_id, user, "issue.detected")
+    return Issue(**row)
+
+
 @router.post("/detect")
 def detect_issues(workspace_id: UUID, req: DetectionInput, conn: DB, user: Actor) -> list[Issue]:
     membership(conn, workspace_id, user, operators)
-    result = []
-    for finding in detect(req, calculate_financial(conn, workspace_id, req)):
-        payload = finding.model_dump_json()
-        key = hashlib.sha256(f"{req.dataset_id}:{payload}".encode()).hexdigest()
-        row = query(conn, """
-            INSERT INTO issues(workspace_id,dataset_id,fingerprint,finding)
-            VALUES (:ws,:ds,:fingerprint,CAST(:finding AS jsonb))
-            ON CONFLICT DO NOTHING
-            RETURNING id,dataset_id,finding,status,created_at,updated_at
-        """, ws=workspace_id, ds=req.dataset_id, fingerprint=key, finding=payload).mappings().one_or_none()
-        if row is None:
-            row = query(conn, """
-                SELECT id,dataset_id,finding,status,created_at,updated_at FROM issues
-                WHERE workspace_id=:ws AND fingerprint=:fingerprint
-            """, ws=workspace_id, fingerprint=key).mappings().one()
-        else:
-            audit(conn, workspace_id, user, "issue.detected")
-        result.append(Issue(**row))
-    return result
+    return [
+        persist_finding(conn, workspace_id, req.dataset_id, user, finding)
+        for finding in detect(req, calculate_financial(conn, workspace_id, req))
+    ]
 
 
 @router.get("")

@@ -15,3 +15,5 @@ GRANT SELECT, INSERT ON reports TO :"app_role";
 GRANT SELECT, INSERT, UPDATE ON integration_keys TO :"app_role";
 GRANT SELECT, INSERT ON integration_events TO :"app_role";
 GRANT USAGE ON SEQUENCE integration_events_id_seq TO :"app_role";
+GRANT SELECT, INSERT ON rag_policies TO :"app_role";
+GRANT UPDATE (revoked_at) ON rag_policies TO :"app_role";

@@ -21,6 +21,7 @@ from app.errors import ErrorResponse, error_response, http_error, validation_err
 from app.identity import router as identity_router
 from app.integrations import router as integration_router
 from app.intelligence import router as intelligence_router
+from app.rag import router as rag_router
 from app.reports import router as reports_router
 
 logger = logging.getLogger("app.requests")
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ai_router)
     app.include_router(acquisition_router)
     app.include_router(reports_router)
+    app.include_router(rag_router)
     app.include_router(integration_router)
 
     @app.exception_handler(OperationalError)
@@ -67,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with app.state.engine.connect() as conn:
                 query(conn, "SELECT 1 FROM workspaces LIMIT 1")
                 query(conn, "SELECT 1 FROM email_verification_tokens LIMIT 1")
+                query(conn, "SELECT 1 FROM rag_policies LIMIT 1")
         except ProgrammingError as exc:
             if getattr(exc.orig, "sqlstate", None) not in {"42P01", "42501"}:
                 raise

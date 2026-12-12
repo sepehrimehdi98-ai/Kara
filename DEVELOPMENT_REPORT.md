@@ -149,3 +149,18 @@ Migration 0006 preserved the pre-existing synthetic user and passed a downgrade
 and re-upgrade in a disposable database. SMTP protocol calls were mocked.
 Live hosted verification still needs the Render service, Neon test database,
 and email relay settings. See [Phase 02 deployment](PHASE_02_DEPLOYMENT.md).
+
+## Domain RAG pilot
+
+Implemented independently scoped receivables and liquidity analysis,
+PostgreSQL policy storage and full-text retrieval, evidence-backed deterministic
+findings, and bounded OpenRouter action selection. The model can return
+an unverified hypothesis for a weaker signal. Action codes, citation
+relationships and supported domains are checked locally. External requests
+remain off by default and send controlled labels only. The API and generated
+contracts support a frontend pilot for these two domains.
+
+All 49 PostgreSQL-backed regression checks passed. The local HTTP and migration
+smoke tests passed. Live OpenRouter, Render and Neon remain unverified. Semantic
+retrieval, organizational sub-dataset ACLs, the other RAG domains, durable AI
+recommendation review history and background scheduling remain open.

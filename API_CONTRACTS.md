@@ -54,3 +54,28 @@ With email verification required, registration returns HTTP 201 and
 `POST /api/v1/auth/email-verification/request`, then submit it through
 `POST /api/v1/auth/email-verification/confirm`. The latter returns 204 and
 requires a fresh login. Codes expire in 20 minutes and can be used once.
+
+## Receivables and liquidity pilot
+
+All paths below are workspace-relative. Use the Receivables snapshot or
+Liquidity forecast dataset template to create the selected dataset.
+
+| Method and path | Contract |
+| --- | --- |
+| `POST /rag/analyze` | Owner, administrator or analyst supplies dataset ID, domain, ISO snapshot date and currency. Liquidity additionally requires a forecast end within 90 days. Optional threshold, policy search and owner-only external AI opt-in are accepted. |
+| `GET /rag/policies` | Owner or administrator lists policy versions and revocation timestamps for a single dataset and domain using offset/limit. Each new immutable policy is assigned a new ID. |
+| `POST /rag/policies` | Owner or administrator registers a policy excerpt source and its effective date window. |
+| `DELETE /rag/policies/{policy_id}` | Owner or administrator revokes a policy from future retrieval. |
+
+Receivables use one outstanding amount per invoice as of the snapshot date.
+Payments on that date are reflected in the imported open amount. An invoice
+due on the snapshot date is excluded from overdue totals. Liquidity uses one
+opening balance on the snapshot date and daily planned inflows and outflows
+through the requested end date. Daily closing balances determine the minimum.
+The source is explicitly a forecast. A threshold of zero warns on positive
+overdue amounts or negative projected cash.
+
+An analysis returns typed states, metrics as decimal strings, record revisions,
+local policy excerpts, an optional persisted issue, and a corrective action.
+`ai_hypothesis` remains unverified even when present alongside a confirmed issue.
+A hypothesis can also be returned for a weaker signal with no verified issue.
