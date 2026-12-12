@@ -73,13 +73,13 @@ class ChatAnswer(BaseModel):
 
 
 intent_phrases = {
-    "comparison": ("compare", "comparison", "change", "previous", "trend", "مقایسه", "تغییر", "دوره قبل"),
+    "comparison": ("compare", "comparison", "change", "previous", "trend", "روند", "نسبت به", "مقایسه", "تغییر", "دوره قبل"),
     "policies": ("policy", "policies", "document", "documents", "procedure", "رویه", "سیاست", "سند", "مستندات"),
     "next_steps": ("action", "recommend", "next step", "what should", "what can", "اقدام", "پیشنهاد", "چکار", "چه کار"),
-    "risk": ("risk", "risks", "alert", "alerts", "warning", "warnings", "why",
+    "risk": ("risk", "risks", "alert", "alerts", "shortfall", "exposure", "کسری", "هشدارها", "warning", "warnings", "why",
              "ریسک", "ریسکی", "هشدار", "خطر", "خطری", "چرا"),
     "summary": ("summary", "summarize", "overview", "overdue", "receivables", "balance", "cash",
-                "خلاصه", "وضعیت نقدینگی", "مطالبات", "معوق", "مانده", "نقدینگی"),
+                "خلاصه", "وضعیت نقدینگی", "مطالبات", "معوق", "aging", "concentration", "forecast", "تمرکز", "الگو", "پیش بینی", "سررسید", "مانده", "نقدینگی"),
 }
 followups = {"tell me more", "more", "explain more", "ادامه", "بیشتر بگو", "بیشتر توضیح بده"}
 questions = {
@@ -89,7 +89,7 @@ questions = {
 
 
 def resolve_intent(question, previous):
-    normalized = normalize_search(question.casefold()).strip(" ?؟!.")
+    normalized = " ".join(normalize_search(question.casefold()).split()).strip(" ?؟!.")
     if normalized in followups:
         return previous
     for intent, phrases in intent_phrases.items():
@@ -117,7 +117,7 @@ def answer_question(conn, workspace_id, context, result):
                          if fa else "Ask for a summary, risks, next steps, policies, or a period comparison.")
         return
 
-    if intent in {"policies", "next_steps"}:
+    if intent in {"policies", "next_steps", "risk"}:
         result.policies = retrieve_policies(conn, workspace_id, context.dataset_id, context.domain,
                                             context.as_of, context.search)
     if intent == "policies":
@@ -136,7 +136,7 @@ def answer_question(conn, workspace_id, context, result):
                          else "Start a conversation with a baseline date to compare periods.")
         return
 
-    rows, result.metrics, finding = domain_facts(conn, workspace_id, context)
+    rows, result.metrics, finding, first_low = domain_facts(conn, workspace_id, context)
     if not result.metrics:
         result.status = "insufficient"
         result.answer = ("دادهٔ کافی برای این بازه وجود ندارد." if fa
@@ -144,8 +144,12 @@ def answer_question(conn, workspace_id, context, result):
         return
     result.evidence = [evidence(row) for row in rows]
 
+    if intent in {"summary", "risk", "next_steps"}:
+        with localcontext(prec=40):
+            pattern = describe_pattern(context, rows, result.metrics, first_low)
+
     if intent == "comparison":
-        baseline_rows, result.baseline_metrics, _ = domain_facts(conn, workspace_id, baseline)
+        baseline_rows, result.baseline_metrics, _, _ = domain_facts(conn, workspace_id, baseline)
         if not result.baseline_metrics:
             result.status = "insufficient"
             result.answer = ("دادهٔ دورهٔ مبنا کافی نیست." if fa else "The baseline has insufficient data.")
@@ -162,8 +166,7 @@ def answer_question(conn, workspace_id, context, result):
                  else "کمترین ماندهٔ پیش‌بینی‌شده پایین‌تر از حد ذخیره است.")
                 if fa else finding.description
             )
-            result.evidence = finding.evidence
-            result.metrics = finding.supporting_metrics
+            result.metrics.update(finding.supporting_metrics)
         else:
             result.answer = ("شاخص از آستانهٔ انتخابی عبور نکرده است." if fa
                              else "The selected indicator did not cross its configured threshold.")
@@ -188,6 +191,31 @@ def answer_question(conn, workspace_id, context, result):
         end = context.forecast_end.isoformat()
         result.answer = (f"کمترین ماندهٔ پیش‌بینی‌شده تا {end} برابر با {minimum} {context.currency} است." if fa
                          else f"The minimum projected cash balance through {end} is {minimum} {context.currency}.")
+
+    if intent in {"summary", "risk", "next_steps"}:
+        result.answer += " " + pattern
+
+
+def describe_pattern(context, rows, metrics, when):
+    """Describe observed concentrations or daily cash lows without inferring causes."""
+    fa = context.language == "fa"
+    if context.domain == "receivables":
+        overdue = metrics["overdue_amount"]
+        if not overdue:
+            return "مطالبات معوقی ثبت نشده است." if fa else "No overdue balance was recorded."
+        aged = sum(Decimal(row.data["open_amount"]) for row in rows
+                   if (context.as_of - date.fromisoformat(row.data["due_date"])).days >= 30)
+        share = overdue * 100 / metrics["open_amount"]
+        if fa:
+            return (f"سهم معوق از کل مانده {share:.2f}٪ است. مبلغ معوق با تأخیر حداقل ۳۰ روز "
+                    f"{aged:f} {context.currency} است.")
+        return (f"{share:.2f}% of the open balance is overdue. "
+                f"At least 30 days overdue: {aged:f} {context.currency}.")
+    low = metrics["minimum_projected_cash"]
+    gap = max(Decimal(0), context.threshold - low)
+    if fa:
+        return f"اولین تاریخ کمترین مانده {when} و کسری نسبت به حد ذخیره {gap:f} {context.currency} است."
+    return f"First cash low on {when}. Reserve shortfall: {gap:f} {context.currency}."
 
 
 @router.post("/chat")

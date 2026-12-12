@@ -237,15 +237,28 @@ export default function App() {
   }, [boot]);
   useEffect(() => {
     let active = true;
-    fetch("/ready")
-      .then((r) => {
-        if (active) setOnline(r.ok);
-      })
-      .catch(() => {
+    const controller = new AbortController();
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch("/ready", {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+          cache: "no-store",
+        });
+        const status = response.ok && (await response.json()).status === "ready";
+        if (active) setOnline(status);
+      } catch {
         if (active) setOnline(false);
-      });
+      }
+    }
+    void check();
+    const timer = window.setInterval(check, 60000);
+    document.addEventListener("visibilitychange", check);
     return () => {
       active = false;
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
     };
   }, []);
   const spaces = useQuery(

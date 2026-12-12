@@ -27,3 +27,17 @@ def test_cors_denies_unlisted_origin():
     assert client.get("/health", headers={"Origin": "https://approved.example"}).headers[
         "access-control-allow-origin"
     ] == "https://approved.example"
+
+
+def test_pool_timeout_is_retryable():
+    from unittest.mock import Mock
+
+    from sqlalchemy.exc import TimeoutError as PoolTimeout
+
+    app = create_app(Settings())
+    app.state.engine = Mock()
+    app.state.engine.connect.side_effect = PoolTimeout("internal details")
+    with TestClient(app) as client:
+        response = client.get("/ready")
+        assert response.status_code == 503 and "internal details" not in response.text
+        assert client.get("/health").status_code == 200

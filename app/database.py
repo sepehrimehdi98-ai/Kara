@@ -19,7 +19,7 @@ def postgres_url(secret: SecretStr | None):
 def make_engine(secret: SecretStr) -> Engine:
     return create_engine(
         postgres_url(secret), pool_pre_ping=True, pool_size=5, max_overflow=5,
-        pool_timeout=5, connect_args={"connect_timeout": 5}, hide_parameters=True,
+        pool_timeout=5, pool_recycle=900, pool_use_lifo=True, connect_args={"connect_timeout": 5}, hide_parameters=True,
     )
 
 

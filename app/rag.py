@@ -144,7 +144,7 @@ def receivables_metrics(req, rows):
     return metrics, finding
 
 
-def liquidity_metrics(req, rows):
+def cash_projection(req, rows):
     opening = []
     future = defaultdict(Decimal)
     for row in rows:
@@ -163,10 +163,20 @@ def liquidity_metrics(req, rows):
     if not opening:
         return {}, None
     balance = minimum = opening[0]
+    first_low = req.as_of.isoformat()
     for day in sorted(future):
         balance += future[day]
-        minimum = min(minimum, balance)
+        if balance < minimum:
+            minimum, first_low = balance, day
     metrics = {"opening_balance": opening[0], "projected_end_balance": balance, "minimum_projected_cash": minimum}
+    return metrics, first_low
+
+
+def liquidity_metrics(req, rows):
+    metrics, first_low = cash_projection(req, rows)
+    if not metrics:
+        return {}, None, None
+    minimum = metrics["minimum_projected_cash"]
     finding = None
     if minimum < req.threshold:
         finding = Finding(
@@ -176,7 +186,7 @@ def liquidity_metrics(req, rows):
             supporting_metrics={"minimum_projected_cash": minimum, "threshold": req.threshold},
             evidence=[evidence(row) for row in rows], recommended_action=actions["payment_schedule"][1],
         )
-    return metrics, finding
+    return metrics, finding, first_low
 
 
 def corrective_action(topic: Topic, policies: list[PolicyReference], source) -> CorrectiveAction:
@@ -225,9 +235,13 @@ def apply_model(client, key, result, default_topic, signal):
 def domain_facts(conn, ws, req):
     rows = read_source(conn, ws, req)
     with localcontext(prec=40):
-        compute = receivables_metrics if req.domain == "receivables" else liquidity_metrics
-        metrics, finding = compute(req, rows) if rows else ({}, None)
-    return rows, metrics, finding
+        if not rows:
+            return rows, {}, None, None
+        if req.domain == "receivables":
+            metrics, finding = receivables_metrics(req, rows)
+            return rows, metrics, finding, None
+        metrics, finding, first_low = liquidity_metrics(req, rows)
+        return rows, metrics, finding, first_low
 
 
 @router.post("/analyze")
@@ -236,7 +250,7 @@ def analyze_domain(workspace_id: UUID, req: AnalysisRequest, request: Request,
     role = membership(conn, workspace_id, user, operators)
     if req.request_ai and role != "owner":
         raise HTTPException(403, "Only workspace owners may request external AI inference")
-    rows, metrics, finding = domain_facts(conn, workspace_id, req)
+    rows, metrics, finding, _ = domain_facts(conn, workspace_id, req)
     policies = retrieve_policies(conn, workspace_id, req.dataset_id, req.domain, req.as_of, req.search)
     result = AnalysisResult(
         domain=req.domain, dataset_id=req.dataset_id, as_of=req.as_of, forecast_end=req.forecast_end,

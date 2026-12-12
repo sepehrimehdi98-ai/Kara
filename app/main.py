@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError, ProgrammingError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
@@ -59,8 +60,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat_router)
     app.include_router(integration_router)
 
+    @app.exception_handler(PoolTimeout)
     @app.exception_handler(OperationalError)
-    async def database_unavailable(request: Request, exc: OperationalError):
+    async def database_unavailable(request: Request, exc: OperationalError | PoolTimeout):
         return error_response(request, 503, "Database unavailable")
 
     @app.get("/ready", tags=["Operations"])
@@ -69,12 +71,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return error_response(request, 503, "Database unavailable")
         try:
             with app.state.engine.connect() as conn:
-                query(conn, "SELECT 1 FROM workspaces LIMIT 1")
-                query(conn, "SELECT 1 FROM email_verification_tokens LIMIT 1")
-                query(conn, "SELECT superseded_at FROM rag_policies LIMIT 1")
-                query(conn, "SELECT 1 FROM analyst_conversations LIMIT 1")
+                # Resolve schema and SELECT privileges without scanning tenant data.
+                query(conn, """
+                    SELECT w.id, t.*, p.superseded_at, c.id
+                    FROM workspaces w, email_verification_tokens t,
+                         rag_policies p, analyst_conversations c
+                    WHERE false
+                """)
         except ProgrammingError as exc:
-            if getattr(exc.orig, "sqlstate", None) not in {"42P01", "42501"}:
+            if getattr(exc.orig, "sqlstate", None) not in {"42P01", "42501", "42703"}:
                 raise
             return error_response(request, 503, "Database schema or runtime grants unavailable")
         if settings.require_verified_email and not delivery_configured(settings):

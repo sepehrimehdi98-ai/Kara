@@ -95,6 +95,10 @@ def test_liquidity_uses_daily_net_flow_and_requires_opening_balance(client, work
     assert result["metrics"] == {
         "opening_balance": "100.25", "projected_end_balance": "71.00", "minimum_projected_cash": "-30.25",
     }
+    chat = client.post(root + "/rag/chat", headers=headers,
+                       json={"context": params, "question": "reserve shortfall"}).json()
+    assert "2026-04-01" in chat["answer"] and "30.25 USD" in chat["answer"]
+    assert len(chat["evidence"]) == 3
     assert result["issue"]["finding"]["code"] == "projected_cash_below_floor"
     assert len(result["issue"]["finding"]["evidence"]) == 3
     insufficient = client.post(root + "/rag/analyze", json=params | {"as_of": "2026-03-30"}, headers=headers).json()
@@ -292,3 +296,15 @@ def test_suggested_chat_questions_have_supported_intents(language):
     assert [resolve_intent(question, None) for question in questions[language]] == [
         "summary", "risk", "next_steps", "policies",
     ]
+
+
+def test_aging_and_scoped_policy(client, workspace_api):
+    root, headers = workspace_api
+    ds = make_dataset(client, root, headers, "Receivables snapshot", [
+        invoice("A", "2026-03-01", "15"), invoice("B", "2026-03-31", "45")])
+    policy = store_policy(client, root, headers, ds)
+    context = {"dataset_id": ds, "domain": "receivables", "currency": "USD", "as_of": "2026-03-31"}
+    result = client.post(root + "/rag/chat", headers=headers,
+                         json={"context": context, "question": "risk"}).json()
+    assert "25.00%" in result["answer"] and "15 USD" in result["answer"]
+    assert len(result["evidence"]) == 2 and policy in json.dumps(result["policies"])

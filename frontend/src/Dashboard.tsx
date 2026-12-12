@@ -208,7 +208,14 @@ export function Dashboard({
         scope.token,
         json(financialInput(scope, dataset, period)),
       );
-    const [main, monthly] = await Promise.all([run(scope.period), Promise.all(periods.map(run))]);
+    const cache = new Map<string, ReturnType<typeof run>>();
+    const summary = (period: Period) => {
+      const key = period.start + "/" + period.end;
+      const request = cache.get(key) ?? run(period);
+      cache.set(key, request);
+      return request;
+    };
+    const [main, monthly] = await Promise.all([summary(scope.period), Promise.all(periods.map(summary))]);
     return { main, monthly };
   }, [
     scope.root,

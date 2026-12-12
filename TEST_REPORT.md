@@ -107,3 +107,12 @@ overflow at 1200, 768, 390 and 320 pixels. The desktop walkthrough also ran at
 1440 pixels. These browser checks used a separate synthetic PostgreSQL
 workspace through the live FastAPI API. No live OpenRouter or external data
 source was enabled.
+
+## Analyst patterns and readiness
+
+Verified with Python 3.12 and disposable PostgreSQL 16.2, migrations through
+0008 and restricted bi_app grants. Locked sync, Ruff, 56 pytest tests,
+frontend typecheck and production build passed. Starlette's TestClient
+deprecation warning remains. Uvicorn returned ok and ready and served
+synthetic dashboard, record, policy, analyst, PDF and Excel requests.
+No external AI, real customer data or hosted database was used.

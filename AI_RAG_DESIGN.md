@@ -74,3 +74,16 @@ OpenRouter گزینهٔ مرحلهٔ آزمایشی است. کلید فقط از
 2. **API مدل و پیشنهاد اصلاحی.** اجرای آزمایش ساختگی روی Render با قیمت صفر تأییدشده، قرارداد خروجی و شواهد. بازبینی تحلیلگر، ثبت نسخه و ادامهٔ هشدار قطعی در قطعی مدل باید آزمون شوند.
 3. **تعمیم دامنه‌ها.** افزودن فروش، بودجه، عملیات، کیفیت داده و نمای مدیریتی پس از تعریف منابع مجاز و آزمون پذیرش هر دامنه.
 4. **دروازهٔ انتشار.** آزمون‌های نشت بین دو فضای کاری، دسترسی شعبه، حذف یا لغو دسترسی منبع، سند تاریخ‌گذشته، دستور مخرب داخل سند، ارجاع جعلی، محاسبهٔ اشتباه، دادهٔ ناکافی، اختلاط ارز، قطع API و تکرار کار. معیارهای ارزیابی شامل دقت هشدار، نسبت ادعاهای دارای ارجاع معتبر، کیفیت بازیابی اسناد مرجع و نرخ پیشنهادهای پذیرفته‌شده پس از بازبینی است.
+
+## Analyst pattern checks
+
+For summaries, risk and action prompts, use authorized revisions for the
+selected snapshot and currency. Receivables show overdue / total open and
+the balance at least 30 days late. Zero overdue skips division. Cash forecasts
+net each day before selecting the earliest minimum including opening cash.
+The reserve gap is max(0, threshold minus minimum). Retain all contributing
+records, including current invoices in the denominator. For risk and action
+responses retrieve effective policies within the same tenant, dataset and
+domain. Policies provide context only. A configured threshold is not a
+policy conclusion. A pattern does not establish a cause. Comparisons require
+a baseline and sufficient evidence on both dates.
