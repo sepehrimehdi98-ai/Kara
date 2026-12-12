@@ -164,3 +164,14 @@ All 49 PostgreSQL-backed regression checks passed. The local HTTP and migration
 smoke tests passed. Live OpenRouter, Render and Neon remain unverified. Semantic
 retrieval, organizational sub-dataset ACLs, the other RAG domains, durable AI
 recommendation review history and background scheduling remain open.
+
+## Policy and analyst chat refinement
+
+Added full policy reads and repeat-safe PUT replacements with immutable revision
+history. Added an English/Persian conversation API for the receivables and
+liquidity pilot. It resolves supported questions locally, recalculates metrics
+and comparisons, and returns reviewable source references. Conversation scope
+and last intent persist under workspace and actor RLS. The frontend can retain
+its visible transcript. All 54 tests passed, including a real local HTTP smoke
+flow and a migration round trip. Hosted testing and general-purpose model
+conversation remain outside this verified scope.

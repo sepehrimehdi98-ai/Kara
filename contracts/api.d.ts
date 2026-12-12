@@ -604,6 +604,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/rag/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_v1_workspaces__workspace_id__rag_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/rag/chat/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Chat */
+        delete: operations["delete_chat_api_v1_workspaces__workspace_id__rag_chat__conversation_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/rag/policies": {
         parameters: {
             query?: never;
@@ -629,8 +663,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
+        /** Get Policy */
+        get: operations["get_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__get"];
+        /** Replace Policy */
+        put: operations["replace_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__put"];
         post?: never;
         /** Revoke Policy */
         delete: operations["revoke_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__delete"];
@@ -880,6 +916,146 @@ export interface components {
             file: string;
             /** Mapping */
             mapping: string;
+        };
+        /** ChatAnswer */
+        ChatAnswer: {
+            /** Answer */
+            answer: string;
+            /** Baseline Evidence */
+            baseline_evidence?: components["schemas"]["Evidence"][];
+            /** Baseline Metrics */
+            baseline_metrics?: {
+                [key: string]: string;
+            };
+            /** Changes */
+            changes?: {
+                [key: string]: string;
+            };
+            context: components["schemas"]["ConversationContext-Output"];
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /** Evidence */
+            evidence?: components["schemas"]["Evidence"][];
+            /** Intent */
+            intent: ("summary" | "risk" | "next_steps" | "policies" | "comparison") | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: string;
+            };
+            /** Next Questions */
+            next_questions?: string[];
+            /** Policies */
+            policies?: components["schemas"]["PolicyReference"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "answered" | "clarification" | "insufficient";
+        };
+        /** ChatInput */
+        ChatInput: {
+            context?: components["schemas"]["ConversationContext-Input"] | null;
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Intent */
+            intent?: ("summary" | "risk" | "next_steps" | "policies" | "comparison") | null;
+            /** Question */
+            question: string;
+        };
+        /** ConversationContext */
+        "ConversationContext-Input": {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Baseline As Of */
+            baseline_as_of?: string | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /** Forecast End */
+            forecast_end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "fa";
+            /**
+             * Request Ai
+             * @default false
+             * @constant
+             */
+            request_ai: false;
+            /**
+             * Search
+             * @default
+             */
+            search: string;
+            /**
+             * Threshold
+             * @default 0
+             */
+            threshold: number | string;
+        };
+        /** ConversationContext */
+        "ConversationContext-Output": {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Baseline As Of */
+            baseline_as_of?: string | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /** Forecast End */
+            forecast_end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "fa";
+            /**
+             * Request Ai
+             * @default false
+             * @constant
+             */
+            request_ai: false;
+            /**
+             * Search
+             * @default
+             */
+            search: string;
+            /**
+             * Threshold
+             * @default 0
+             */
+            threshold: string;
         };
         /** CorrectiveAction */
         CorrectiveAction: {
@@ -1372,6 +1548,48 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** PolicyDocument */
+        PolicyDocument: {
+            /** Body */
+            body: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "receivables" | "liquidity";
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective Until */
+            effective_until: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "collections" | "invoice_dispute" | "payment_schedule" | "cash_reserve";
+        };
         /** PolicyInput */
         PolicyInput: {
             /** Body */
@@ -1453,6 +1671,10 @@ export interface components {
             id: string;
             /** Revoked At */
             revoked_at: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Supersedes Id */
+            supersedes_id: string | null;
             /** Title */
             title: string;
             /**
@@ -3420,6 +3642,89 @@ export interface operations {
             };
         };
     };
+    ask_api_v1_workspaces__workspace_id__rag_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatAnswer"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_chat_api_v1_workspaces__workspace_id__rag_chat__conversation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_policies_api_v1_workspaces__workspace_id__rag_policies_get: {
         parameters: {
             query: {
@@ -3486,7 +3791,95 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyReference"];
+                    "application/json": components["schemas"]["PolicyDocument"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                policy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocument"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                policy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocument"];
                 };
             };
             /** @description Validation failed */

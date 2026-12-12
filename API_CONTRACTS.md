@@ -79,3 +79,44 @@ An analysis returns typed states, metrics as decimal strings, record revisions,
 local policy excerpts, an optional persisted issue, and a corrective action.
 `ai_hypothesis` remains unverified even when present alongside a confirmed issue.
 A hypothesis can also be returned for a weaker signal with no verified issue.
+
+## Analyst chat and full policy documents
+
+Paths below are relative to `/api/v1/workspaces/{workspace_id}`.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /rag/policies/{policy_id}` | Retrieves full policy text and revision metadata. Owners and administrators can inspect historical revisions. Other workspace members can read an active, effective revision for the supplied `as_of` date. |
+| `PUT /rag/policies/{policy_id}` | Owners and administrators submit the same complete payload as policy creation. Scope is immutable. A changed payload supersedes the old revision and returns a new ID. Repeating the same replacement returns the same revision. Competing replacements return 409. |
+| `POST /rag/chat` | Starts a scoped conversation with `context` and `question`, or continues it with `conversation_id` and `question`. An optional typed `intent` can be sent by structured UI controls. |
+| `DELETE /rag/chat/{conversation_id}` | Deletes the requesting user's saved conversation context. |
+
+Example first turn:
+
+```json
+{
+  "question": "How much is overdue?",
+  "context": {
+    "dataset_id": "d1953886-9a65-4e16-847f-ba186e6ee3f5",
+    "domain": "receivables",
+    "currency": "USD",
+    "as_of": "2026-03-31",
+    "baseline_as_of": "2026-02-28",
+    "language": "en"
+  }
+}
+```
+
+A continuation can ask for risks, next steps, policies, or a comparison with
+the configured baseline. `language` accepts `en` or `fa`. Configure a
+`search` string in the context to narrow policy retrieval. For liquidity,
+the forecast end is required and the baseline uses the same forecast length.
+Preserve amounts as strings. Render policy excerpts as untrusted plain text.
+
+Responses carry the answer status, metrics, current and baseline record
+revisions, applicable policy references, and suggested questions. The
+frontend may keep the visible transcript. The backend retains only the user's
+selected analysis context and last supported intent. It recalculates from
+current authorization and source data on each turn. The chat endpoint uses
+local intent routing and deterministic financial analysis. The separately
+authorized AI action-selection flow remains available through `/rag/analyze`.

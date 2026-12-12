@@ -309,6 +309,340 @@
         "title": "Body_import_records_api_v1_workspaces__workspace_id__datasets__dataset_id__imports_post",
         "type": "object"
       },
+      "ChatAnswer": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "baseline_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Baseline Evidence",
+            "type": "array"
+          },
+          "baseline_metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Baseline Metrics",
+            "type": "object"
+          },
+          "changes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "object"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ConversationContext-Output"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "summary",
+                  "risk",
+                  "next_steps",
+                  "policies",
+                  "comparison"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "next_questions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Next Questions",
+            "type": "array"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyReference"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "answered",
+              "clarification",
+              "insufficient"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "context",
+          "intent",
+          "status",
+          "answer"
+        ],
+        "title": "ChatAnswer",
+        "type": "object"
+      },
+      "ChatInput": {
+        "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationContext-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "summary",
+                  "risk",
+                  "next_steps",
+                  "policies",
+                  "comparison"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "question": {
+            "maxLength": 1000,
+            "pattern": "\\S",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ChatInput",
+        "type": "object"
+      },
+      "ConversationContext-Input": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "baseline_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline As Of"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "forecast_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast End"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "fa"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "request_ai": {
+            "const": false,
+            "default": false,
+            "title": "Request Ai",
+            "type": "boolean"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "domain",
+          "currency",
+          "as_of"
+        ],
+        "title": "ConversationContext",
+        "type": "object"
+      },
+      "ConversationContext-Output": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "baseline_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline As Of"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "forecast_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast End"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "fa"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "request_ai": {
+            "const": false,
+            "default": false,
+            "title": "Request Ai",
+            "type": "boolean"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "threshold": {
+            "default": "0",
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "domain",
+          "currency",
+          "as_of"
+        ],
+        "title": "ConversationContext",
+        "type": "object"
+      },
       "CorrectiveAction": {
         "properties": {
           "code": {
@@ -1475,6 +1809,119 @@
         "title": "Point",
         "type": "object"
       },
+      "PolicyDocument": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "receivables",
+              "liquidity"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "collections",
+              "invoice_dispute",
+              "payment_schedule",
+              "cash_reserve"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "title",
+          "excerpt",
+          "effective_from",
+          "effective_until",
+          "dataset_id",
+          "domain",
+          "revoked_at",
+          "superseded_at",
+          "supersedes_id",
+          "body"
+        ],
+        "title": "PolicyDocument",
+        "type": "object"
+      },
       "PolicyInput": {
         "properties": {
           "body": {
@@ -1648,6 +2095,30 @@
             ],
             "title": "Revoked At"
           },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -1672,7 +2143,9 @@
           "effective_until",
           "dataset_id",
           "domain",
-          "revoked_at"
+          "revoked_at",
+          "superseded_at",
+          "supersedes_id"
         ],
         "title": "PolicyView",
         "type": "object"
@@ -5011,6 +5484,135 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspace_id}/rag/chat": {
+      "post": {
+        "operationId": "ask_api_v1_workspaces__workspace_id__rag_chat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Ask",
+        "tags": [
+          "Domain Analyst"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/rag/chat/{conversation_id}": {
+      "delete": {
+        "operationId": "delete_chat_api_v1_workspaces__workspace_id__rag_chat__conversation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Delete Chat",
+        "tags": [
+          "Domain Analyst"
+        ]
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/rag/policies": {
       "get": {
         "operationId": "list_policies_api_v1_workspaces__workspace_id__rag_policies_get",
@@ -5147,7 +5749,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PolicyReference"
+                  "$ref": "#/components/schemas/PolicyDocument"
                 }
               }
             },
@@ -5241,6 +5843,165 @@
           }
         ],
         "summary": "Revoke Policy",
+        "tags": [
+          "Domain Analyst"
+        ]
+      },
+      "get": {
+        "operationId": "get_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Get Policy",
+        "tags": [
+          "Domain Analyst"
+        ]
+      },
+      "put": {
+        "operationId": "replace_policy_api_v1_workspaces__workspace_id__rag_policies__policy_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Replace Policy",
         "tags": [
           "Domain Analyst"
         ]

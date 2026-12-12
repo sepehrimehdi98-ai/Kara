@@ -78,3 +78,19 @@ analysis and persisted issue retrieval. OpenAPI matched its generated artifact,
 and TypeScript declarations were regenerated. The existing Starlette
 test-client deprecation warning remains. No hosted database, live AI,
 or Render deployment was exercised.
+
+## Document revision and analyst chat refinement
+
+Ruff and all **54 pytest checks** passed against local PostgreSQL 17. New
+checks covered full policy reads, repeat-safe replacements and conflicts,
+replacement visibility, evidence-backed Persian conversation, period
+comparison, owner-only conversation access, policy excerpts, and clarification
+for unsupported questions. All suggested English and Persian questions mapped
+to supported intents. The existing Starlette TestClient deprecation warning
+remains.
+
+Alembic revision 0008 passed upgrade, downgrade to 0007 and re-upgrade in a
+disposable database. A running Uvicorn instance on the upgraded schema
+passed readiness, authenticated policy replacement, a receivables question
+and a follow-up that retrieved the current policy revision. OpenAPI matched
+the generated artifact and TypeScript contracts were regenerated.

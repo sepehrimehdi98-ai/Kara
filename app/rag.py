@@ -222,16 +222,21 @@ def apply_model(client, key, result, default_topic, signal):
     result.ai_status = "available"
 
 
+def domain_facts(conn, ws, req):
+    rows = read_source(conn, ws, req)
+    with localcontext(prec=40):
+        compute = receivables_metrics if req.domain == "receivables" else liquidity_metrics
+        metrics, finding = compute(req, rows) if rows else ({}, None)
+    return rows, metrics, finding
+
+
 @router.post("/analyze")
 def analyze_domain(workspace_id: UUID, req: AnalysisRequest, request: Request,
                    conn: DB, user: Actor) -> AnalysisResult:
     role = membership(conn, workspace_id, user, operators)
     if req.request_ai and role != "owner":
         raise HTTPException(403, "Only workspace owners may request external AI inference")
-    rows = read_source(conn, workspace_id, req)
-    with localcontext(prec=40):
-        compute = receivables_metrics if req.domain == "receivables" else liquidity_metrics
-        metrics, finding = compute(req, rows) if rows else ({}, None)
+    rows, metrics, finding = domain_facts(conn, workspace_id, req)
     policies = retrieve_policies(conn, workspace_id, req.dataset_id, req.domain, req.as_of, req.search)
     result = AnalysisResult(
         domain=req.domain, dataset_id=req.dataset_id, as_of=req.as_of, forecast_end=req.forecast_end,

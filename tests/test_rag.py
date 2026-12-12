@@ -209,3 +209,86 @@ def test_analyst_can_run_local_analysis_but_cannot_manage_policy_or_call_provide
                        json=data | {"request_ai": True}).status_code == 403
     policy_id = store_policy(client, root, owner, ds)
     assert client.delete(root + f"/rag/policies/{policy_id}", headers=analyst).status_code == 403
+
+
+def test_policy_full_read_replacement_and_conflict(client, workspace_api):
+    root, headers = workspace_api
+    ds = make_dataset(client, root, headers, "Receivables snapshot", [invoice("A", "2026-03-01", "30")])
+    body = "Original collection instructions. " * 64
+    old_id = store_policy(client, root, headers, ds, body=body)
+    path = root + "/rag/policies/" + old_id
+    assert client.get(path, headers=headers).json()["body"] == body
+    data = {"dataset_id": ds, "domain": "receivables", "topic": "collections", "title": "Updated",
+            "body": "New process: verify remittance.", "effective_from": "2026-01-01"}
+    replaced = client.put(path, headers=headers, json=data)
+    assert replaced.status_code == 200, replaced.text
+    result = replaced.json()
+    assert result["supersedes_id"] == old_id
+    assert result["id"] != old_id
+    assert client.get(path, headers=headers).json()["superseded_at"]
+    assert client.put(path, headers=headers, json=data).json()["id"] == result["id"]
+    assert client.put(path, headers=headers, json=data | {"title": "Concurrent update"}).status_code == 409
+    params = {"dataset_id": ds, "domain": "receivables", "currency": "USD", "as_of": "2026-03-31"}
+    policies = client.post(root + "/rag/analyze", headers=headers, json=params).json()["policies"]
+    assert [doc["id"] for doc in policies] == [result["id"]]
+
+
+def test_chat_followups_comparison_and_ownership(client, workspace_api, register_user):
+    root, owner = workspace_api
+    ds = make_dataset(client, root, owner, "Receivables snapshot", [
+        invoice("A", "2026-03-01", "45.25"),
+        invoice("A", "2026-02-01", "20") | {"snapshot_date": "2026-02-28"},
+    ])
+    url = root + "/rag/chat"
+    context = {"dataset_id": ds, "domain": "receivables", "currency": "USD", "as_of": "2026-03-31",
+               "baseline_as_of": "2026-02-28", "language": "fa"}
+    answer = client.post(url, headers=owner, json={"context": context, "question": "مطالبات معوق چقدر است؟"})
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["intent"] == "summary"
+    assert "45.25 USD" in answer.json()["answer"]
+    conversation_id = answer.json()["conversation_id"]
+    followup = client.post(url, headers=owner, json={"conversation_id": conversation_id, "question": "مقایسه دوره قبل"})
+    assert followup.status_code == 200, followup.text
+    assert followup.json()["changes"]["overdue_amount"] == "25.25"
+    assert len(followup.json()["baseline_evidence"]) == 1
+    assert client.post(url, headers=owner, json={
+        "conversation_id": conversation_id, "question": "بیشتر بگو",
+    }).json()["intent"] == "comparison"
+    assert client.get(root + "/issues", headers=owner).json() == []
+    account, colleague = register_user()
+    invitation = client.post(root + "/invitations", headers=owner, json={
+        "role": "viewer", "email": account["email"],
+    }).json()
+    assert client.post(root + "/invitations/accept", headers=colleague, json=invitation).status_code == 204
+    assert client.post(url, headers=colleague, json={
+        "conversation_id": conversation_id, "question": "summary",
+    }).status_code == 404
+    assert client.delete(url + "/" + conversation_id, headers=colleague).status_code == 404
+    assert client.delete(url + "/" + conversation_id, headers=owner).status_code == 204
+
+
+def test_chat_policy_and_unrecognized_questions(client, workspace_api):
+    root, owner = workspace_api
+    ds = make_dataset(client, root, owner, "Receivables snapshot", [])
+    policy_id = store_policy(client, root, owner, ds, body="Introductory filler. " * 70 + "Escalate after approval.")
+    url = root + "/rag/chat"
+    ctx = {"dataset_id": ds, "domain": "receivables", "currency": "USD", "as_of": "2026-03-31",
+           "search": "approval"}
+    response = client.post(url, headers=owner, json={"context": ctx, "question": "Show the policy."})
+    assert response.status_code == 200, response.text
+    assert response.json()["policies"][0]["id"] == policy_id
+    assert "approval" in response.json()["policies"][0]["excerpt"]
+    conversation = response.json()["conversation_id"]
+    unknown = client.post(url, headers=owner, json={"conversation_id": conversation, "question": "What is the weather?"})
+    assert unknown.json()["status"] == "clarification"
+    no_data = client.post(url, headers=owner, json={"conversation_id": conversation, "question": "Summary"})
+    assert no_data.json()["status"] == "insufficient"
+
+
+@pytest.mark.parametrize("language", ["en", "fa"])
+def test_suggested_chat_questions_have_supported_intents(language):
+    from app.rag_chat import questions, resolve_intent
+
+    assert [resolve_intent(question, None) for question in questions[language]] == [
+        "summary", "risk", "next_steps", "policies",
+    ]

@@ -36,3 +36,11 @@ with a composite dataset foreign key, forced RLS, a partial active-policy
 index and a PostgreSQL full-text index. The runtime can insert and read policy
 records and update only the revocation timestamp. Verified domain findings
 reuse the existing issue and audit storage.
+
+Migration 0008 adds policy revision links, a unique successor per revision
+and a supersession timestamp. Superseded policies are excluded from new
+retrieval. Downgrade retires previously superseded documents before dropping
+their revision links, to prevent both revisions from becoming active.
+Conversation context is stored in `analyst_conversations` under forced workspace
+RLS and a restrictive actor policy. Questions and generated answer text are
+excluded from the table.
