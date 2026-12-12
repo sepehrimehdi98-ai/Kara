@@ -175,3 +175,14 @@ and last intent persist under workspace and actor RLS. The frontend can retain
 its visible transcript. All 54 tests passed, including a real local HTTP smoke
 flow and a migration round trip. Hosted testing and general-purpose model
 conversation remain outside this verified scope.
+
+## Responsive frontend integration
+
+Adapted the supplied Figma Make export as a Persian RTL React application,
+preserving its dashboard, charts, navigation, dark/light themes and analyst
+layout. Replaced static data and placeholder interactions with authorized API
+calls for workspaces, financial and analytical charts, records/imports,
+findings, analyst chat and policy citations, reports and integration access.
+The private synthetic demo runs against its own local PostgreSQL database.
+The production bundle uses the same-origin API contract. Codex Sites was
+unavailable in this session. The showcase was verified in Cloud Chromium.

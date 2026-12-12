@@ -94,3 +94,16 @@ disposable database. A running Uvicorn instance on the upgraded schema
 passed readiness, authenticated policy replacement, a receivables question
 and a follow-up that retrieved the current policy revision. OpenAPI matched
 the generated artifact and TypeScript contracts were regenerated.
+
+## Persian RTL frontend integration
+
+The frozen pnpm dependencies installed, TypeScript checked, and the production
+Vite build succeeded. The existing backend regression suite passed all 54
+tests on local PostgreSQL. Chromium exercised authenticated dashboard data,
+record and revision details, CSV upload, record editing, finding status updates,
+a grounded Persian analyst answer, cited policy retrieval and a PDF download.
+The dashboard and analytics controls rendered without document-level horizontal
+overflow at 1200, 768, 390 and 320 pixels. The desktop walkthrough also ran at
+1440 pixels. These browser checks used a separate synthetic PostgreSQL
+workspace through the live FastAPI API. No live OpenRouter or external data
+source was enabled.

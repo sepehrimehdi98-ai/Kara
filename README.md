@@ -22,3 +22,9 @@ SMTP with verified TLS. See [Phase 02 deployment](PHASE_02_DEPLOYMENT.md).
 Review [release gates and deployment procedures](PRODUCTION_READINESS.md)
 before using the Render Blueprint. A hosted database must be configured
 separately. Local verification uses PostgreSQL 17 and synthetic records.
+
+## Frontend
+
+The responsive Persian RTL application lives in [frontend](frontend/README.md).
+Its development server proxies the same FastAPI routes used by the generated
+TypeScript contracts.
