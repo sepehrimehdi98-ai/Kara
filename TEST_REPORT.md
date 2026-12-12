@@ -116,3 +116,20 @@ frontend typecheck and production build passed. Starlette's TestClient
 deprecation warning remains. Uvicorn returned ok and ready and served
 synthetic dashboard, record, policy, analyst, PDF and Excel requests.
 No external AI, real customer data or hosted database was used.
+
+## Analysis profiles and independent verification
+
+On disposable PostgreSQL 16.2, migration 0009 upgraded, rolled back to
+0008 and upgraded again. The restricted bi_app runtime passed 78 pytest cases.
+Locked dependency sync, Ruff, frontend typecheck and Vite production build
+succeeded. The existing Starlette TestClient deprecation warning remains.
+A local Uvicorn smoke run completed 96 requests with eight workers across
+readiness, finding reads and verified synthetic chat. This is not a production
+load benchmark. The sector fixtures reuse a controlled monthly series across
+eight example schemas. They do not measure real-world industry accuracy.
+
+The private read-only demo uses a synthetic ledger, precomputed three and six
+month outputs and canned questions answered by the local API. The new demo
+build passed typechecking and bundling. Its new screens have not been
+browser-tested. Hosted PostgreSQL, live AI, backup restoration, external
+provider failure drills and production performance remain unverified.

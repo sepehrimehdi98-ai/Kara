@@ -207,7 +207,7 @@ def apply_model(client, key, result, default_topic, signal):
         supporting = set(output.evidence_ids)
         policy_refs = supporting - {"F1"}
         matching = {ref for ref, label in policy_labels.items() if label == topic}
-        return (topic is not None and "F1" in supporting and policy_refs <= matching
+        return (len(supporting) == len(output.evidence_ids) and topic is not None and "F1" in supporting and policy_refs <= matching
                 and (topic == default_topic or bool(policy_refs)) and output.hypothesis in {expected, None})
 
     selected = free_completion(

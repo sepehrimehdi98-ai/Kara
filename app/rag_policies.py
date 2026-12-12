@@ -80,7 +80,7 @@ def normalize_search(text: str) -> str:
     return text.translate(str.maketrans({"ك": "ک", "ي": "ی", "ى": "ی", "\u200c": " "}))
 
 
-def retrieve_policies(conn, ws, dataset_id, domain, as_of, search) -> list[PolicyReference]:
+def retrieve_policies(conn, ws, dataset_id, domain, as_of, search, topic="") -> list[PolicyReference]:
     rows = query(conn, """
         WITH terms AS (SELECT plainto_tsquery('simple', :search) AS term)
         SELECT id,topic,title,
@@ -92,9 +92,10 @@ def retrieve_policies(conn, ws, dataset_id, domain, as_of, search) -> list[Polic
         WHERE workspace_id=:ws AND dataset_id=:ds AND domain=:domain
           AND revoked_at IS NULL AND superseded_at IS NULL
           AND effective_from <= :as_of AND (effective_until IS NULL OR effective_until >= :as_of)
+          AND (:topic = '' OR topic=:topic)
           AND (:search = '' OR search_text @@ terms.term)
         ORDER BY ts_rank(search_text, terms.term) DESC, created_at DESC, id LIMIT 5
-    """, ws=ws, ds=dataset_id, domain=domain, as_of=as_of, search=normalize_search(search)).mappings()
+    """, ws=ws, ds=dataset_id, domain=domain, as_of=as_of, search=normalize_search(search), topic=topic).mappings()
     return [PolicyReference(**row) for row in rows]
 
 

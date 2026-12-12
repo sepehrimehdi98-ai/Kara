@@ -77,3 +77,18 @@ def test_import_provenance_duplicate_and_row_errors(client, dataset_api, suffix)
     assert item["source"]["row"] == 2
     assert item["source"]["filename"] == f"ledger.{suffix}"
     assert len(item["source"]["sha256"]) == 64
+
+
+def test_suggest_headers_does_not_import(client, dataset_api):
+    url,h=dataset_api
+    response=client.post(url+"/suggest-columns", headers=h, files={"file":("a.csv","تاريخ,مبلغ,amount\n2026-01-01,3,4".encode())})
+    assert response.json()=={"amount":["مبلغ","amount"],"date":["تاريخ"]}
+    assert client.get(url+"/records",headers=h).json()["items"]==[]
+    wb=Workbook()
+    wb.active.append(["date","amount"])
+    wb.active.append(["2026-01-01","=1+2"])
+    stream=io.BytesIO()
+    wb.save(stream)
+    r=client.post(url+"/imports",headers=h,files={"file":("a.xlsx",stream.getvalue())},
+                  data={"mapping":json.dumps({"date":"date","amount":"amount"})})
+    assert r.status_code==422

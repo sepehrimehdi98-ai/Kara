@@ -16,12 +16,13 @@ from app.ai import router as ai_router
 from app.analytics import router as analytics_router
 from app.config import Settings
 from app.data_studio import router as data_router
-from app.database import make_engine, query
+from app.database import isolated_runtime, make_engine, query
 from app.email_delivery import delivery_configured
 from app.errors import ErrorResponse, error_response, http_error, validation_error
 from app.identity import router as identity_router
 from app.integrations import router as integration_router
 from app.intelligence import router as intelligence_router
+from app.profiles import router as profile_router
 from app.rag import router as rag_router
 from app.rag_chat import router as chat_router
 from app.reports import router as reports_router
@@ -51,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = make_engine(settings.database_url) if settings.database_url else None
     app.include_router(identity_router)
     app.include_router(data_router)
+    app.include_router(profile_router)
     app.include_router(analytics_router)
     app.include_router(intelligence_router)
     app.include_router(ai_router)
@@ -71,11 +73,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return error_response(request, 503, "Database unavailable")
         try:
             with app.state.engine.connect() as conn:
+                if not isolated_runtime(conn):
+                    return error_response(request, 503, "Workspace isolation unavailable")
                 # Resolve schema and SELECT privileges without scanning tenant data.
                 query(conn, """
-                    SELECT w.id, t.*, p.superseded_at, c.id
+                    SELECT w.id, t.*, p.superseded_at, c.id, a.mapping
                     FROM workspaces w, email_verification_tokens t,
-                         rag_policies p, analyst_conversations c
+                         rag_policies p, analyst_conversations c, analysis_profiles a
                     WHERE false
                 """)
         except ProgrammingError as exc:

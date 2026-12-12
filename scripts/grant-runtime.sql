@@ -20,3 +20,4 @@ GRANT UPDATE (revoked_at) ON rag_policies TO :"app_role";
 GRANT UPDATE (superseded_at) ON rag_policies TO :"app_role";
 GRANT SELECT, INSERT, DELETE ON analyst_conversations TO :"app_role";
 GRANT UPDATE (last_intent) ON analyst_conversations TO :"app_role";
+GRANT SELECT, INSERT ON analysis_profiles TO :"app_role";

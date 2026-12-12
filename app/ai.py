@@ -6,7 +6,7 @@ import httpx
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.identity import DB, Actor, membership
+from app.identity import DB, Actor, audit, auth_rate, membership
 
 router = APIRouter(prefix="/api/v1/workspaces/{workspace_id}/ai", tags=["AI Analyst"])
 origin = "https://openrouter.ai/api/v1"
@@ -109,10 +109,13 @@ def sample_analysis(client: httpx.Client, key: str, topic: str) -> AnalystResult
 
 @router.post("/sample")
 def analyze_sample(workspace_id: UUID, data: AnalystInput, req: Request, conn: DB, user: Actor) -> AnalystResult:
-    membership(conn, workspace_id, user, {"owner", "administrator", "analyst"})
+    membership(conn, workspace_id, user, {"owner"})
     key = req.app.state.settings.openrouter_api_key
-    if key is None:
+    if key is None or not req.app.state.settings.openrouter_rag_enabled:
         return AnalystResult(status="unavailable", evidence=synthetic_evidence)
+    auth_rate(req, f"sample-ai:{workspace_id}")
+    audit(conn, workspace_id, user, "sample.ai.requested")
+    conn.commit()
     with httpx.Client(timeout=httpx.Timeout(6, connect=3), follow_redirects=False) as client:
         return sample_analysis(client, key.get_secret_value(), data.topic)
 
@@ -120,4 +123,4 @@ def analyze_sample(workspace_id: UUID, data: AnalystInput, req: Request, conn: D
 @router.get("/status")
 def ai_status(workspace_id: UUID, req: Request, conn: DB, user: Actor) -> dict[str, bool]:
     membership(conn, workspace_id, user)
-    return {"configured": req.app.state.settings.openrouter_api_key is not None}
+    return {"configured": req.app.state.settings.openrouter_rag_enabled and req.app.state.settings.openrouter_api_key is not None}

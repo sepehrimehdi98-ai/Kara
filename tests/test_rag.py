@@ -308,3 +308,38 @@ def test_aging_and_scoped_policy(client, workspace_api):
                          json={"context": context, "question": "risk"}).json()
     assert "25.00%" in result["answer"] and "15 USD" in result["answer"]
     assert len(result["evidence"]) == 2 and policy in json.dumps(result["policies"])
+
+
+def test_changed_metrics_block_reply(client,workspace_api,monkeypatch):
+    from app import rag_chat
+    root,headers=workspace_api
+    ds=make_dataset(client,root,headers,"Receivables snapshot",[invoice("A","2026-03-01","20")])
+    body={"context":{"dataset_id":ds,"domain":"receivables","currency":"USD","as_of":"2026-03-31"},
+          "question":"cash flow risk"}
+    def ask():
+        return client.post(root+"/rag/chat",headers=headers,json=body)
+    assert ask().json()["verification"]=="clarification"
+    body["question"]="why overdue"
+    answer=ask().json()
+    assert answer["verification"]=="verified_metrics" and "do not establish" in answer["answer"]
+    original=rag_chat.answer_question
+    def changed(conn,ws,context,result,topic_filter):
+        original(conn,ws,context,result,topic_filter)
+        result.metrics["open_amount"]+=1
+    monkeypatch.setattr(rag_chat,"answer_question",changed)
+    assert ask().status_code==409
+
+
+def test_bilingual_topic_filter_and_unsupported_question(client,workspace_api):
+    root,headers=workspace_api
+    ds=make_dataset(client,root,headers,"Receivables snapshot",[invoice("A","2026-03-01","20")])
+    store_policy(client,root,headers,ds)
+    dispute=store_policy(client,root,headers,ds,topic="invoice_dispute")
+    def ask(question):
+        return client.post(root+"/rag/chat",headers=headers,json={
+            "context":{"dataset_id":ds,"domain":"receivables","currency":"USD","as_of":"2026-03-31"},
+            "question":question}).json()
+    for question in ("رویه اعتراض چیست؟","Show dispute policy"):
+        result=ask(question)
+        assert [p["id"] for p in result["policies"]]==[dispute]
+    assert ask("Why is profit down?")["verification"]=="clarification"

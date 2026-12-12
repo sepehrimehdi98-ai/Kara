@@ -226,6 +226,7 @@ export function Analyst({ scope, demo }: { scope: Scope; demo: boolean }) {
                     <Icon name="spark" />
                   </span>
                   <div>
+                    <small className="source-badge">{{verified_metrics:"شاخص‌های تطبیق‌یافته با رکوردها",suggestion:"پیشنهاد برای بررسی",policy_reference:"ارجاع به رویه",insufficient:"داده ناکافی",clarification:"نیاز به توضیح"}[turn.reply.verification??"insufficient"]}</small>
                     <p>{turn.reply.answer}</p>
                     {Object.keys(turn.reply.metrics ?? {}).length > 0 && (
                       <div className="answer-card">

@@ -445,6 +445,26 @@ export function Importer({
   const [status, setStatus] = useState<Schema["ImportResult"]>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [suggestions, setSuggestions] = useState<Record<string, string[]>>();
+  async function inspect(file?: File) {
+    setStatus(undefined);
+    setSuggestions(undefined);
+    setError("");
+    if (!file) return;
+    setBusy(true);
+    const payload = new FormData();
+    payload.set("file", file);
+    try {
+      setSuggestions(await api<Record<string, string[]>>(
+        scope.root + "/datasets/" + dataset.id + "/suggest-columns",
+        scope.token, {method: "POST", body: payload},
+      ));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -459,7 +479,7 @@ export function Importer({
       JSON.stringify(
         Object.fromEntries(
           dataset.fields.flatMap((f) => {
-            const column = String(fields.get(f.key) ?? "").trim();
+            const column = String(fields.get("column-"+f.key) ?? "");
             return column ? [[f.key, column]] : [];
           }),
         ),
@@ -483,16 +503,20 @@ export function Importer({
   return (
     <Card className="form-card">
       <Heading title="ورود فایل و نگاشت ستون‌ها" />
-      <p className="muted">نام ستون‌های فایل را برای فیلدهای زیر وارد کنید.</p>
+      <p className="muted">ستون‌های پیشنهادی را پیش از ورود فایل بررسی کنید. ستون‌های مبهم را خودتان انتخاب کنید.</p>
       <form className="controls" onSubmit={submit}>
         <label>
           فایل
-          <input name="file" type="file" accept=".csv,.xlsx" required />
+          <input name="file" type="file" accept=".csv,.xlsx" required disabled={busy} onChange={(e)=>void inspect(e.target.files?.[0])} />
         </label>
         {dataset.fields.map((f) => (
           <label key={f.key}>
             {fieldName[f.key] ?? f.key}
-            <input name={f.key} defaultValue={f.key} required={f.required} />
+            <input key={JSON.stringify(suggestions?.[f.key])} name={"column-"+f.key}
+              list={"headers-"+f.key} defaultValue={suggestions?.[f.key]?.length===1 ? suggestions[f.key][0] : ""}
+              required={f.required} />
+            <datalist id={"headers-"+f.key}>{suggestions?.[f.key]?.map(v=><option key={v} value={v}/>)}</datalist>
+            {(suggestions?.[f.key]?.length??0)>1 && <small>چند گزینه پیدا شد. ستون درست را انتخاب کنید.</small>}
           </label>
         ))}
         <button className="primary-btn" disabled={busy}>

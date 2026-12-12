@@ -345,14 +345,57 @@ def read_rows(raw, suffix):
         members = archive.infolist()
         if len(members) > 150 or sum(member.file_size for member in members) > 20_000_000:
             raise ValueError("Workbook exceeds unpacking limits")
-    workbook = load_workbook(io.BytesIO(raw), read_only=True, keep_links=False, data_only=True)
+    workbook = load_workbook(io.BytesIO(raw), read_only=True, keep_links=False, data_only=False)
     try:
         sheet = workbook.worksheets[0]
         if (sheet.max_column or 0) > 100 or (sheet.max_row or 0) > 501:
             raise ValueError("Workbook exceeds row or column limit")
-        yield from sheet.iter_rows(values_only=True)
+        for cells in sheet.iter_rows():
+            if any(cell.data_type in {"f","e"} for cell in cells):
+                raise ValueError("Convert spreadsheet formulas and errors to verified values before importing")
+            yield tuple(cell.value for cell in cells)
     finally:
         workbook.close()
+
+
+aliases = {
+    "amount": {"مبلغ","مقدار پولی","transaction amount"},
+    "revenue": {"درآمد حاصل از فروش","مبلغ فروش","sales revenue","sales amount"},
+    "net_sales": {"فروش خالص","net sales"},
+    "date": {"تاریخ","تاریخ تراکنش","transaction date"},
+    "currency": {"واحد پول","ارز","currency code"},
+    "open_amount": {"مانده بدهی مشتری","مانده باز","open balance"},
+    "due_date": {"سررسید","تاریخ سررسید"},
+    "invoice_id": {"شماره فاکتور","شناسه فاکتور"},
+    "snapshot_date": {"تاریخ ثبت","تاریخ گزارش"},
+    "kind": {"نوع","نوع تراکنش"}, "basis":{"مبنا","مبنای ثبت"},
+    "department":{"واحد","بخش"}, "metric":{"شاخص"}, "value":{"مقدار"},
+}
+
+
+def canonical(value):
+    return " ".join(value.casefold().translate(str.maketrans({"ك":"ک","ي":"ی","_":" ","\u200c":" "})).split())
+
+
+@router.post("/datasets/{dataset_id}/suggest-columns")
+def suggest_columns(workspace_id: UUID,dataset_id: UUID,conn: DB,user: Actor,
+                    file: Annotated[UploadFile, File()]) -> dict[str,list[str]]:
+    membership(conn,workspace_id,user,writers)
+    fields=dataset(conn,workspace_id,dataset_id).fields
+    iterator=read_rows(file.file.read(),(file.filename or "").rsplit(".",1)[-1].lower())
+    try:
+        labels=next(iterator)
+        if (not labels or len(labels)>100 or
+                any(not isinstance(x,str) or not x.strip() or len(x)>150 for x in labels)
+                or len(set(labels))!=len(labels)):
+            raise ValueError("Invalid headers")
+        return {f.key:[x for x in labels if canonical(x) in aliases.get(f.key,set())|{canonical(f.key)}]
+                for f in fields}
+    except (ValueError, StopIteration, OSError, csv.Error, InvalidFileException,
+            DefusedXmlException, ParseError, BadZipFile, KeyError, IndexError, RuntimeError) as exc:
+        raise HTTPException(422,"Cannot read unique headers") from exc
+    finally:
+        iterator.close()
 
 
 @router.post("/datasets/{dataset_id}/imports")
@@ -366,7 +409,7 @@ def import_records(workspace_id: UUID, dataset_id: UUID, conn: DB, user: Actor,
         columns = json.loads(mapping)
         if not isinstance(columns, dict) or not all(isinstance(v, str) for v in columns.values()):
             raise ValueError("Expected column mapping object")
-        if columns.keys() - {f.key for f in fields}:
+        if len(set(columns.values())) != len(columns) or columns.keys() - {f.key for f in fields}:
             raise ValueError("Mapping contains an unknown field")
         iterator = read_rows(raw, filename.rsplit(".", 1)[-1].lower())
         try:
@@ -382,7 +425,7 @@ def import_records(workspace_id: UUID, dataset_id: UUID, conn: DB, user: Actor,
         finally:
             iterator.close()
     except (ValueError, StopIteration, OSError, csv.Error, InvalidFileException,
-            DefusedXmlException, ParseError, BadZipFile, KeyError, IndexError) as exc:
+            DefusedXmlException, ParseError, BadZipFile, KeyError, IndexError, RuntimeError) as exc:
         raise HTTPException(422, "Invalid import file or mapping") from exc
     indices = {key: header.index(column) for key, column in columns.items()}
     result = ImportResult(imported=0, errors=[])

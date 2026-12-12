@@ -10,9 +10,10 @@ from pydantic import BaseModel, Field, model_validator
 from app.analytics import Evidence, evidence
 from app.data_studio import dataset
 from app.database import query
-from app.identity import DB, Actor, membership
+from app.identity import DB, Actor, audit, membership
 from app.rag import AnalysisRequest, actions, domain_facts
 from app.rag_policies import PolicyReference, normalize_search, retrieve_policies
+from app.verification import verify
 
 router = APIRouter(prefix="/api/v1/workspaces/{workspace_id}/rag", tags=["Domain Analyst"])
 
@@ -69,6 +70,7 @@ class ChatAnswer(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
     baseline_evidence: list[Evidence] = Field(default_factory=list)
     policies: list[PolicyReference] = Field(default_factory=list)
+    verification: Literal["insufficient","verified_metrics","policy_reference","suggestion","clarification"] = "insufficient"
     next_questions: list[str] = Field(default_factory=list)
 
 
@@ -108,7 +110,19 @@ def load_conversation(conn, workspace_id, user, conversation_id):
     return ConversationContext.model_validate(row.context), row.last_intent
 
 
-def answer_question(conn, workspace_id, context, result):
+def policy_topic(question):
+    synonyms = {
+        "collections": ("وصول", "collections", "debt collection"),
+        "invoice_dispute": ("اعتراض", "اختلاف فاکتور", "dispute", "disputed"),
+        "payment_schedule": ("زمان بندی پرداخت", "payment schedule", "payment timing"),
+        "cash_reserve": ("ذخیره", "reserve", "reserves"),
+    }
+    matches = [topic for topic, terms in synonyms.items() if any(
+        re.search(rf"(?<!\w){re.escape(term)}(?!\w)", question) for term in terms)]
+    return matches[0] if len(matches) == 1 else ""
+
+
+def answer_question(conn, workspace_id, context, result, topic_filter=""):
     fa = context.language == "fa"
     intent = result.intent
     if intent is None:
@@ -119,7 +133,7 @@ def answer_question(conn, workspace_id, context, result):
 
     if intent in {"policies", "next_steps", "risk"}:
         result.policies = retrieve_policies(conn, workspace_id, context.dataset_id, context.domain,
-                                            context.as_of, context.search)
+                                            context.as_of, context.search, topic_filter)
     if intent == "policies":
         result.status = "answered" if result.policies else "insufficient"
         if fa:
@@ -234,9 +248,30 @@ def ask(workspace_id: UUID, data: ChatInput, conn: DB, user: Actor) -> ChatAnswe
             VALUES (:ws,:user,:ds,CAST(:context AS jsonb)) RETURNING id
         """, ws=workspace_id, user=user, ds=context.dataset_id, context=context.model_dump_json()).scalar_one()
     intent = data.intent or resolve_intent(data.question, previous)
+    # Do not silently answer a different domain or imply causality.
+    normalized = normalize_search(data.question.casefold())
+    other = ("liquidity", "cash flow", "نقدینگی", "جریان نقد") if context.domain == "receivables" else (
+        "receivables", "invoices", "مطالبات", "فاکتور")
+    wrong_domain = any(term in normalized for term in other)
+    unsupported = any(term in normalized for term in (
+        "سود", "مالیات", "حقوق", "فروش", "profit", "salary", "tax", "revenue", "sales"))
+    if wrong_domain or unsupported:
+        intent = None
     result = ChatAnswer(conversation_id=conversation_id, context=context, intent=intent, status="answered",
                         answer="", next_questions=questions[context.language])
-    answer_question(conn, workspace_id, context, result)
+    answer_question(conn, workspace_id, context, result, policy_topic(normalized) if intent == "policies" else "")
+    if wrong_domain:
+        result.answer = ("مجموعه‌دادهٔ متناسب با پرسش را انتخاب کنید." if context.language == "fa"
+                         else "Choose a dataset matching the requested domain.")
+    elif result.status == "answered" and ("why" in normalized or "چرا" in normalized):
+        result.answer += (" این داده‌ها علت را اثبات نمی‌کنند." if context.language == "fa"
+                          else "These observations do not establish a cause.")
+    verify(conn, workspace_id, result)
+    if result.status == "answered":
+        result.verification = {"policies": "policy_reference", "next_steps": "suggestion"}.get(intent, "verified_metrics")
+    else:
+        result.verification = result.status
+    audit(conn, workspace_id, user, "chat." + result.status)
     if result.status == "answered":
         query(conn, """
             UPDATE analyst_conversations SET last_intent=:intent

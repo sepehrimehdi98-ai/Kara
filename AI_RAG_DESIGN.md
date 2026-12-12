@@ -87,3 +87,26 @@ responses retrieve effective policies within the same tenant, dataset and
 domain. Policies provide context only. A configured threshold is not a
 policy conclusion. A pattern does not establish a cause. Comparisons require
 a baseline and sufficient evidence on both dates.
+
+## Verified metrics and approved analysis profiles
+
+The chat route classifies Persian and English prompts with explicit terms.
+Policy requests can filter to a recognized topic before full-text retrieval.
+A separate SQL aggregate checks the current and baseline record sets,
+versions, currency, core balances and arithmetic changes before returning
+an answered chat. Policy IDs must still be effective in the same scope.
+Mismatch returns HTTP 409. This check covers structured metrics, not all prose.
+Suggestions remain suggestions. No model is given SQL or execution access.
+
+The Persian pattern view uses an independent, administrator-approved mapping.
+Mappings are versioned by workspace and dataset. Revocation appends a null
+mapping, retaining the audit history. Only one active mapping is supported
+per dataset. Use whole Gregorian months, one unit, and additive measures.
+Approval is a human assertion about meaning, not an automatic guarantee.
+Missing months suppress derived results. The engine cannot detect omissions
+within a month. Source limits apply before filtering series and basis.
+At six months the engine supports paired Pearson correlation, at seven
+median absolute deviation screening, at twelve a rolling four-step holdout,
+and at thirty-six an annual lag comparison. A forecast is suppressed unless
+the three-month mean beats persistence on mean absolute error. Group identifiers
+stay out of the statistical response. Record references remain workspace-scoped.

@@ -260,6 +260,32 @@
         "title": "AnalystResult",
         "type": "object"
       },
+      "Approval": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Mapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "mapping"
+        ],
+        "title": "Approval",
+        "type": "object"
+      },
       "AuditEvent": {
         "properties": {
           "action": {
@@ -307,6 +333,21 @@
           "mapping"
         ],
         "title": "Body_import_records_api_v1_workspaces__workspace_id__datasets__dataset_id__imports_post",
+        "type": "object"
+      },
+      "Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post",
         "type": "object"
       },
       "ChatAnswer": {
@@ -397,6 +438,18 @@
               "insufficient"
             ],
             "title": "Status",
+            "type": "string"
+          },
+          "verification": {
+            "default": "insufficient",
+            "enum": [
+              "insufficient",
+              "verified_metrics",
+              "policy_reference",
+              "suggestion",
+              "clarification"
+            ],
+            "title": "Verification",
             "type": "string"
           }
         },
@@ -1721,6 +1774,66 @@
         "title": "KeyView",
         "type": "object"
       },
+      "Mapping": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "measure": {
+            "title": "Measure",
+            "type": "string"
+          },
+          "related": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "pattern": "[^\\s]",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "unit": {
+            "pattern": "^[A-Z]{3}$|^count$",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "measure",
+          "unit"
+        ],
+        "title": "Mapping",
+        "type": "object"
+      },
       "Member": {
         "properties": {
           "email": {
@@ -2150,6 +2263,43 @@
         "title": "PolicyView",
         "type": "object"
       },
+      "Profile": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Mapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Suggestions",
+            "type": "object"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "mapping",
+          "suggestions"
+        ],
+        "title": "Profile",
+        "type": "object"
+      },
       "RecordInput": {
         "properties": {
           "data": {
@@ -2431,6 +2581,62 @@
         "title": "ReportMetadata",
         "type": "object"
       },
+      "Result": {
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "statistics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Statistics",
+            "type": "object"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "unit",
+          "records",
+          "statistics"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
       "Revision": {
         "properties": {
           "actor_id": {
@@ -2518,6 +2724,32 @@
           "token"
         ],
         "title": "Token",
+        "type": "object"
+      },
+      "Window": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "version"
+        ],
+        "title": "Window",
         "type": "object"
       },
       "WorkspaceInput": {
@@ -3901,6 +4133,228 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/patterns": {
+      "post": {
+        "operationId": "patterns_api_v1_workspaces__workspace_id__datasets__dataset_id__patterns_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Window"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Patterns",
+        "tags": [
+          "Verified analysis"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/profile": {
+      "get": {
+        "operationId": "profile_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Profile",
+        "tags": [
+          "Verified analysis"
+        ]
+      },
+      "put": {
+        "operationId": "approve_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Approve",
+        "tags": [
+          "Verified analysis"
+        ]
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/records": {
       "get": {
         "operationId": "list_records_api_v1_workspaces__workspace_id__datasets__dataset_id__records_get",
@@ -4469,6 +4923,91 @@
           }
         ],
         "summary": "List Revisions",
+        "tags": [
+          "Data Studio"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/suggest-columns": {
+      "post": {
+        "operationId": "suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Suggest Columns Api V1 Workspaces  Workspace Id  Datasets  Dataset Id  Suggest Columns Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Suggest Columns",
         "tags": [
           "Data Studio"
         ]
@@ -5413,6 +5952,75 @@
         "summary": "Remove Member",
         "tags": [
           "Identity"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/operations": {
+      "get": {
+        "operationId": "operations_api_v1_workspaces__workspace_id__operations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "title": "Response Operations Api V1 Workspaces  Workspace Id  Operations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionBearer": []
+          }
+        ],
+        "summary": "Operations",
+        "tags": [
+          "Verified analysis"
         ]
       }
     },

@@ -295,6 +295,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Patterns */
+        post: operations["patterns_api_v1_workspaces__workspace_id__datasets__dataset_id__patterns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profile */
+        get: operations["profile_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_get"];
+        /** Approve */
+        put: operations["approve_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/records": {
         parameters: {
             query?: never;
@@ -359,6 +394,23 @@ export interface paths {
         get: operations["list_revisions_api_v1_workspaces__workspace_id__datasets__dataset_id__records__record_id__revisions_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/datasets/{dataset_id}/suggest-columns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest Columns */
+        post: operations["suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -582,6 +634,23 @@ export interface paths {
         post?: never;
         /** Remove Member */
         delete: operations["remove_member_api_v1_workspaces__workspace_id__members__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operations */
+        get: operations["operations_api_v1_workspaces__workspace_id__operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -893,6 +962,12 @@ export interface components {
              */
             status: "available" | "unavailable";
         };
+        /** Approval */
+        Approval: {
+            mapping: components["schemas"]["Mapping"] | null;
+            /** Version */
+            version: number;
+        };
         /** AuditEvent */
         AuditEvent: {
             /** Action */
@@ -916,6 +991,14 @@ export interface components {
             file: string;
             /** Mapping */
             mapping: string;
+        };
+        /** Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post */
+        Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** ChatAnswer */
         ChatAnswer: {
@@ -954,6 +1037,12 @@ export interface components {
              * @enum {string}
              */
             status: "answered" | "clarification" | "insufficient";
+            /**
+             * Verification
+             * @default insufficient
+             * @enum {string}
+             */
+            verification: "insufficient" | "verified_metrics" | "policy_reference" | "suggestion" | "clarification";
         };
         /** ChatInput */
         ChatInput: {
@@ -1517,6 +1606,21 @@ export interface components {
             /** Revoked At */
             revoked_at: string | null;
         };
+        /** Mapping */
+        Mapping: {
+            /** Day */
+            day: string;
+            /** Entity */
+            entity?: string | null;
+            /** Measure */
+            measure: string;
+            /** Related */
+            related?: string | null;
+            /** Series */
+            series?: string | null;
+            /** Unit */
+            unit: string;
+        };
         /** Member */
         Member: {
             /** Email */
@@ -1683,6 +1787,16 @@ export interface components {
              */
             topic: "collections" | "invoice_dispute" | "payment_schedule" | "cash_reserve";
         };
+        /** Profile */
+        Profile: {
+            mapping: components["schemas"]["Mapping"] | null;
+            /** Suggestions */
+            suggestions: {
+                [key: string]: string[];
+            };
+            /** Version */
+            version: number;
+        };
         /** RecordInput */
         RecordInput: {
             /** Data */
@@ -1808,6 +1922,21 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** Result */
+        Result: {
+            /** Records */
+            records: components["schemas"]["Evidence"][];
+            /** Statistics */
+            statistics: {
+                [key: string]: string | boolean | string[] | {
+                    [key: string]: string;
+                } | null;
+            };
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
+        };
         /** Revision */
         Revision: {
             /**
@@ -1841,6 +1970,21 @@ export interface components {
         Token: {
             /** Token */
             token: string;
+        };
+        /** Window */
+        Window: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Version */
+            version: number;
         };
         /** WorkspaceInput */
         WorkspaceInput: {
@@ -2742,6 +2886,137 @@ export interface operations {
             };
         };
     };
+    patterns_api_v1_workspaces__workspace_id__datasets__dataset_id__patterns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Window"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    profile_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_api_v1_workspaces__workspace_id__datasets__dataset_id__profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Approval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_records_api_v1_workspaces__workspace_id__datasets__dataset_id__records_get: {
         parameters: {
             query?: {
@@ -2990,6 +3265,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Revision"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_suggest_columns_api_v1_workspaces__workspace_id__datasets__dataset_id__suggest_columns_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             /** @description Validation failed */
@@ -3577,6 +3899,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Dependency unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    operations_api_v1_workspaces__workspace_id__operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number | boolean;
+                    };
+                };
             };
             /** @description Validation failed */
             422: {

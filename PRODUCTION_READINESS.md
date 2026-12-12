@@ -47,3 +47,20 @@ with operator approval. Base downgrade is a disposable-test operation.
 - Complete feature gaps recorded in the phase reports and verify each against
   the intended production workflow.
 - Obtain deployment approval and verify the actual Render service and monitoring.
+
+## Migration 0009
+
+Use the existing backup and approval procedure before production rollout.
+Upgrade with the schema owner and reapply scripts/grant-runtime.sql before
+starting the new API. Version 0009 adds an append-only tenant-scoped profile
+history. Downgrading drops that history. Restore a verified backup if needed.
+The readiness endpoint checks forced RLS and the runtime role on protected
+tables. Production request dependencies also check isolation. Keep external
+inference disabled unless explicitly authorized.
+
+Outstanding engineering work includes dataset-specific access rules beyond
+workspace roles, comprehensive redaction and key rotation, queue-backed jobs,
+broader monitoring, cross-dataset joins, vector retrieval, model calibration
+and an independently labeled evaluation corpus. Current pattern estimates
+use rolling holdout error only. Do not treat those estimates as causal or
+validated forecasts for business decisions.

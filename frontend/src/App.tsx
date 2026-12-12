@@ -1,3 +1,4 @@
+import { Patterns } from "./Patterns";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "./Icons";
@@ -14,6 +15,7 @@ const nav = [
   ["data", "استودیوی داده", "ورود و مدیریت رکوردها", "table"],
   ["finance", "هوش مالی", "سودآوری و عملکرد مالی", "chart"],
   ["analytics", "استودیوی تحلیل", "مصورسازی و تحلیل مجموعه‌داده", "layers"],
+  ["patterns", "تحلیل الگوها", "تعریف شاخص، روند و شواهد", "chart"],
   ["intelligence", "مرکز هوشمندی", "یافته‌ها و ریسک‌های شناسایی‌شده", "spark"],
   ["ai", "تحلیلگر هوش مصنوعی", "گفت‌وگو با داده‌های کسب‌وکار", "message"],
   ["sources", "منابع داده", "ورود فایل و کشف منابع عمومی", "database"],
@@ -536,6 +538,7 @@ export default function App() {
               <DataStudio scope={scope} refresh={() => setDatasetVersion((n) => n + 1)} />
             )}
             {page === "analytics" && <Analytics scope={scope} />}
+            {page === "patterns" && <Patterns scope={scope} />}
             {page === "intelligence" && (
               <Intelligence scope={scope} open={setIssue} reload={issueVersion} />
             )}
